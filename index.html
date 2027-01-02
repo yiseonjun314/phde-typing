@@ -1,0 +1,3507 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>제1회 필로소피 그래픽 디자인 학원 타이핑 챔피언십 — 공식 대회 시스템</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+      --bg: #fafaf8;
+      --surface: #ffffff;
+      --surface-muted: #f4f4f0;
+      --ink: #111111;
+      --ink-secondary: #4a4a48;
+      --ink-muted: #767672;
+      --border: #e2e2dd;
+      --border-strong: #c9c9c2;
+      --accent: #111111;
+      --status-ok: #0f766e;
+      --status-ok-bg: #f0fdfa;
+      --status-ok-border: #99f6e4;
+      --status-dq: #b91c1c;
+      --status-dq-bg: #fef2f2;
+      --status-dq-border: #fecaca;
+      --status-warn: #92400e;
+      --status-warn-bg: #fffbeb;
+      --status-warn-border: #fde68a;
+      --radius: 8px;
+      --radius-sm: 5px;
+      --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); }
+    .hidden { display: none !important; }
+    .no-select { user-select: none; -webkit-user-select: none; }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(250, 250, 248, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      cursor: pointer;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-group {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .nav-btn {
+      padding: 7px 13px;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .nav-btn + .nav-btn { border-left: 1px solid var(--border); }
+    .nav-btn.active { background: var(--ink); color: #ffffff; }
+
+    /* Status Dot (7px) */
+    .dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot-ok { background: var(--status-ok); }
+    .dot-dq { background: var(--status-dq); }
+    .dot-warn { background: var(--status-warn); }
+    .dot-muted { background: #a3a39e; }
+
+    .db-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      letter-spacing: 0.02em;
+    }
+    .db-badge.connected {
+      background: var(--status-ok-bg);
+      border-color: var(--status-ok-border);
+      color: var(--status-ok);
+    }
+    .db-badge.offline {
+      background: var(--status-dq-bg);
+      border-color: var(--status-dq-border);
+      color: var(--status-dq);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-muted); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--ink); border-color: var(--ink); color: #ffffff; }
+    .btn-primary:hover { background: #262626; border-color: #262626; }
+    .btn-ok { background: var(--status-ok); border-color: var(--status-ok); color: #ffffff; }
+    .btn-ok:hover { background: #0d5f59; border-color: #0d5f59; }
+    .btn-danger { background: var(--status-dq); border-color: var(--status-dq); color: #ffffff; }
+    .btn-danger:hover { background: #991b1b; border-color: #991b1b; }
+    .btn-danger-outline { background: var(--surface); border-color: var(--status-dq-border); color: var(--status-dq); }
+    .btn-danger-outline:hover { background: var(--status-dq-bg); }
+    .btn-sm { padding: 6px 11px; font-size: 12px; }
+    .btn-xs { padding: 4px 8px; font-size: 11px; }
+    .btn-lg { padding: 12px 18px; font-size: 14px; font-weight: 700; width: 100%; }
+
+    /* Layout */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 20px 56px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      margin-bottom: 16px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .idx-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--ink);
+      color: #ffffff;
+      letter-spacing: 0.04em;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .meta-text {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+    }
+    .tag-ok { background: var(--status-ok-bg); border-color: var(--status-ok-border); color: var(--status-ok); }
+    .tag-dq { background: var(--status-dq-bg); border-color: var(--status-dq-border); color: var(--status-dq); }
+    .tag-warn { background: var(--status-warn-bg); border-color: var(--status-warn-border); color: var(--status-warn); }
+    .tag-dark { background: var(--ink); border-color: var(--ink); color: #ffffff; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .grid-reg { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; }
+
+    @media (max-width: 820px) {
+      .grid-2, .grid-reg { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 600px) {
+      .topbar-inner { padding: 10px 14px; }
+      .container { padding: 16px 12px 40px; }
+      .card { padding: 16px; }
+    }
+
+    /* Diagnostic Banner */
+    .diag-banner {
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--status-warn-border);
+      background: var(--status-warn-bg);
+      color: var(--status-warn);
+      font-size: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Division Cards */
+    .div-card {
+      width: 100%;
+      text-align: left;
+      padding: 16px 18px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+    .div-card:hover { background: var(--surface-muted); }
+    .div-card.active {
+      border-color: var(--ink);
+      box-shadow: inset 0 0 0 1px var(--ink);
+      background: var(--surface-muted);
+    }
+    .div-card.locked-disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      background: var(--surface-muted);
+    }
+    .div-card.locked-disabled:hover {
+      background: var(--surface-muted);
+    }
+    .div-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .div-card-name { font-size: 16px; font-weight: 800; }
+    .div-card-desc { margin: 0; font-size: 12.5px; color: var(--ink-secondary); }
+
+    .check-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .check-row input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--ink);
+      cursor: pointer;
+    }
+
+    /* Passage Cards */
+    .passage-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 10px;
+    }
+
+    .passage-card {
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      transition: border-color 0.12s ease, background 0.12s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .passage-card:hover { background: var(--surface-muted); }
+    .passage-card.active {
+      border-color: var(--ink);
+      box-shadow: inset 0 0 0 1px var(--ink);
+      background: var(--surface-muted);
+    }
+    .passage-card.locked {
+      grid-column: 1 / -1;
+      cursor: default;
+      border-color: var(--status-ok);
+      box-shadow: inset 0 0 0 1px var(--status-ok);
+      background: var(--status-ok-bg);
+    }
+    .passage-card-title { font-size: 13.5px; font-weight: 700; color: var(--ink); line-height: 1.4; }
+    .passage-card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+    .passage-card-preview {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Form */
+    .field { margin-bottom: 14px; }
+    .label { display: block; font-size: 12px; font-weight: 700; color: var(--ink-secondary); margin-bottom: 6px; }
+    .input, .textarea, .select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      outline: none;
+    }
+    .input:focus, .textarea:focus, .select:focus { border-color: var(--ink); }
+    .textarea { resize: vertical; min-height: 120px; line-height: 1.6; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      padding: 5px 10px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+    .chip.active { background: var(--ink); border-color: var(--ink); color: #ffffff; }
+
+    /* Keyboard Check */
+    .kbd-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+    .kbd-item {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .kbd-item.ok { background: var(--status-ok-bg); border-color: var(--status-ok-border); }
+    .kbd-item.warn { background: var(--status-warn-bg); border-color: var(--status-warn-border); }
+    .kbd-label { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--ink-muted); }
+    .kbd-val { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; }
+
+    .error-msg { color: var(--status-dq); font-size: 12px; font-weight: 600; min-height: 18px; margin-bottom: 8px; }
+
+    /* Typing Arena */
+    .metric-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .metric-label { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--ink-muted); }
+    .metric-value { font-size: 26px; font-weight: 800; margin-top: 2px; letter-spacing: -0.02em; }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill { height: 100%; background: var(--ink); transition: width 0.18s ease; }
+
+    .arena-current {
+      padding: 20px;
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      background: var(--surface);
+      margin-bottom: 12px;
+    }
+    .arena-sentence {
+      font-size: clamp(16px, 2.2vw, 20px);
+      font-weight: 700;
+      line-height: 1.7;
+      word-break: keep-all;
+      margin-bottom: 14px;
+    }
+    .ch-ok { color: var(--status-ok); }
+    .ch-err { color: var(--status-dq); background: var(--status-dq-bg); border-radius: 2px; }
+    .ch-comp { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+    .ch-rest { color: #9c9c96; }
+
+    .typing-input {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 17px;
+      font-weight: 600;
+      outline: none;
+    }
+    .typing-input:focus { background: #ffffff; border-color: var(--ink); }
+
+    .arena-next {
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-muted);
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Tables */
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left;
+      padding: 9px 11px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      background: var(--surface-muted);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 10px 11px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    /* Overlay & Modal */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(17, 17, 17, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .countdown-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px 52px;
+      text-align: center;
+      min-width: 260px;
+    }
+    .countdown-num { font-family: var(--font-mono); font-size: 68px; font-weight: 800; line-height: 1.1; margin: 10px 0; }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 960px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-sm { max-width: 420px; }
+    .modal-head {
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-title { margin: 0; font-size: 15px; font-weight: 800; }
+    .modal-body { padding: 18px 20px; overflow-y: auto; flex: 1; }
+
+    .tab-bar {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-muted);
+      padding: 0 20px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      padding: 11px 15px;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active { color: var(--ink); border-bottom-color: var(--ink); background: var(--surface); }
+
+    .error-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--status-dq-border);
+      background: var(--status-dq-bg);
+      color: var(--status-dq);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      word-break: break-all;
+      margin-top: 10px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      background: var(--ink);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 600;
+      max-width: 92vw;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="switchMainTab('register')">
+        <span class="brand-sub">공식 대회 시스템</span>
+        <span id="brandTitle" class="brand-title">제1회 필로소피 그래픽 디자인 학원 타이핑 챔피언십</span>
+      </div>
+
+      <div class="topbar-right">
+        <div class="nav-group">
+          <button type="button" id="navRegister" class="nav-btn active" onclick="switchMainTab('register')">대회 접수</button>
+          <button type="button" id="navLeaderboard" class="nav-btn" onclick="switchMainTab('leaderboard')">통합 순위표 <span id="navRankCount" class="mono tabular">0</span></button>
+        </div>
+
+        <div id="dbBadge" class="db-badge">
+          <span id="dbDot" class="dot dot-warn"></span>
+          <span id="dbBadgeText">DB SYNCING...</span>
+        </div>
+
+        <button type="button" class="btn btn-sm" onclick="openSupervisorModal('monitor')">감독관 관리</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Diagnostic Notice (shown only when Firestore write/read error occurs) -->
+    <div id="diagBanner" class="diag-banner hidden">
+      <span id="diagBannerText"></span>
+      <button type="button" class="btn btn-xs" onclick="openSupervisorModal('settings')">DB 진단 확인</button>
+    </div>
+
+    <!-- ==================== VIEW: 4-STEP REGISTRATION ==================== -->
+    <section id="viewRegister">
+      <!-- 01 Division -->
+      <div class="card">
+        <div class="section-head">
+          <div class="section-title-wrap">
+            <span class="idx-pill">01</span>
+            <h2 id="divisionSectionTitle" class="section-title">부문 선택</h2>
+            <span id="divisionLockBadge" class="tag tag-ok hidden">감독관 부문 지정</span>
+          </div>
+          <span id="startModeMeta" class="meta-text">운영 모드: 자유 시작 (free)</span>
+        </div>
+
+        <div class="grid-2">
+          <button type="button" id="divBtnKo" class="div-card active" onclick="selectDivision('ko')">
+            <div class="div-card-head">
+              <span class="div-card-name">한글부</span>
+              <span id="divKoCountTag" class="tag tabular">5건</span>
+            </div>
+            <p class="div-card-desc">순수 한글 공식 지문 · 두벌식 자모 타수(CPM) 측정 · 정확도 및 타수 기준 순위 산정</p>
+          </button>
+
+          <button type="button" id="divBtnKe" class="div-card" onclick="selectDivision('ke')">
+            <div class="div-card-head">
+              <span class="div-card-name">한영부</span>
+              <span id="divKeCountTag" class="tag tabular">5건</span>
+            </div>
+            <p class="div-card-desc">한글·영문 혼합 공식 지문 · 한영 전환 및 영문 용어 정밀 입력 측정</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- 02 Passage Selection -->
+      <div class="card">
+        <div class="section-head">
+          <div class="section-title-wrap">
+            <span class="idx-pill">02</span>
+            <h2 id="passageSectionTitle" class="section-title">출제 지문 선택</h2>
+            <span id="passageCountsSummary" class="tag tabular">한글부 5건 · 한영부 5건</span>
+            <span id="passageLockBadge" class="tag tag-ok hidden">감독관 출제 지정</span>
+          </div>
+          <button type="button" class="btn btn-sm" onclick="refreshFromDb()">DB 새로고침</button>
+        </div>
+
+        <div id="passageGrid" class="passage-list"></div>
+      </div>
+
+      <!-- 03 Participant Info & 04 Pre-Check -->
+      <div class="grid-reg">
+        <div class="card" style="margin-bottom:0;">
+          <div class="section-head">
+            <div class="section-title-wrap">
+              <span class="idx-pill">03</span>
+              <h2 class="section-title">참가자 정보 입력</h2>
+            </div>
+            <span class="meta-text">이름 필수</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label class="label" for="inputName">이름 *</label>
+              <input id="inputName" class="input" type="text" maxlength="20" placeholder="성명 입력" />
+            </div>
+            <div class="field">
+              <label class="label" for="inputClass">반 / 소속</label>
+              <input id="inputClass" class="input" type="text" maxlength="24" placeholder="예: 초등 A반 또는 직접 입력" />
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom:0;">
+            <span class="label">수강 과목 선택</span>
+            <div id="subjectChips" class="chips">
+              <button type="button" class="chip" onclick="toggleSubjectChip('엔트리')">엔트리</button>
+              <button type="button" class="chip" onclick="toggleSubjectChip('파이썬')">파이썬</button>
+              <button type="button" class="chip" onclick="toggleSubjectChip('포토샵')">포토샵</button>
+              <button type="button" class="chip" onclick="toggleSubjectChip('일러스트레이터')">일러스트레이터</button>
+              <button type="button" class="chip" onclick="toggleSubjectChip('ITQ/GTQ')">ITQ/GTQ</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <div class="section-head">
+              <div class="section-title-wrap">
+                <span class="idx-pill">04</span>
+                <h2 class="section-title">키보드 사전 점검</h2>
+              </div>
+              <span id="timeLimitMeta" class="meta-text tabular">제한 180초</span>
+            </div>
+
+            <div class="kbd-grid">
+              <div id="capsBox" class="kbd-item">
+                <span class="kbd-label">CAPS LOCK</span>
+                <span class="kbd-val"><span id="capsDot" class="dot dot-muted"></span><span id="capsText">확인 대기</span></span>
+              </div>
+              <div id="numBox" class="kbd-item">
+                <span class="kbd-label">NUM LOCK</span>
+                <span class="kbd-val"><span id="numDot" class="dot dot-muted"></span><span id="numText">확인 대기</span></span>
+              </div>
+            </div>
+            <div id="preCheckRuleText" class="meta-text" style="margin-bottom:12px;">아무 키나 누르면 잠금 상태가 실시간 표시됩니다. 붙여넣기 및 비정상 입력 시 즉시 실격(DQ) 처리됩니다.</div>
+          </div>
+
+          <div>
+            <div id="regError" class="error-msg"></div>
+            <button type="button" id="btnStartContest" class="btn btn-primary btn-lg" onclick="handleStartRequest()">대회 시작</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: SYNC WAITING ROOM ==================== -->
+    <section id="viewWaiting" class="hidden">
+      <div class="card" style="max-width:560px;margin:28px auto;text-align:center;padding:36px 24px;">
+        <span class="tag tag-ok" style="margin-bottom:12px;"><span class="dot dot-ok"></span> SUPERVISOR SYNC MODE</span>
+        <h2 style="margin:0 0 8px;font-size:20px;font-weight:800;">감독관 일제 시작 신호 대기 중</h2>
+        <p class="meta-text" style="margin:0 0 20px;">감독관 관제실에서 일제 시작 신호를 전송하면 카운트다운 후 즉시 시작됩니다.</p>
+        <div class="table-wrap" style="margin-bottom:20px;text-align:left;">
+          <table>
+            <tbody>
+              <tr><th style="width:110px;">참가자</th><td id="waitParticipant" style="font-weight:700;">-</td></tr>
+              <tr><th>부문</th><td id="waitDivision">-</td></tr>
+              <tr><th>출제 지문</th><td id="waitPassage">-</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <button type="button" class="btn" onclick="cancelWaiting()">대기 취소</button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: TYPING ARENA ==================== -->
+    <section id="viewArena" class="hidden">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="tag tag-dark"><span class="dot dot-ok"></span> LIVE</span>
+          <strong id="arenaParticipant" style="font-size:14.5px;">-</strong>
+          <span id="arenaDivisionTag" class="tag">한글부</span>
+          <span id="arenaPassageTitle" class="meta-text">-</span>
+        </div>
+        <button type="button" class="btn btn-sm btn-danger-outline" onclick="confirmAbortArena()">경기 중단</button>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:12px;">
+        <div class="metric-box">
+          <div id="metricTimerLabel" class="metric-label">REMAINING TIME</div>
+          <div id="metricTimer" class="metric-value mono tabular">03:00</div>
+        </div>
+        <div class="metric-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+            <div class="metric-label">SPEED (CPM)</div>
+            <span id="cpmHoldBadge" class="tag tag-ok hidden" style="font-size:10px;padding:1px 6px;"><span class="dot dot-ok"></span>다음 문장 대기 · 타수 유지</span>
+          </div>
+          <div id="metricCpm" class="metric-value mono tabular">0</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">ACCURACY</div>
+          <div id="metricAcc" class="metric-value mono tabular" style="color:var(--status-ok);">100.0%</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">PROGRESS</div>
+          <div id="metricProg" class="metric-value mono tabular">0%</div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:12px 16px;margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
+          <span id="arenaSentenceCounter" class="mono tabular" style="font-weight:700;">1 / 1</span>
+          <span class="meta-text">문장 입력 완료 시 자동 다음 문장 이동 (Enter 수동 이동 가능) · 방향키/커서 이동 및 붙여넣기 금지</span>
+        </div>
+        <div class="progress-track"><div id="arenaProgressBar" class="progress-fill" style="width:0%;"></div></div>
+      </div>
+
+      <div class="no-select" oncontextmenu="return false;">
+        <div class="arena-current">
+          <div id="arenaCurrentSentence" class="arena-sentence"></div>
+          <input
+            id="arenaInput"
+            class="typing-input"
+            type="text"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="위 문장을 입력하면 자동으로 다음 문장으로 넘어갑니다."
+          />
+        </div>
+        <div class="arena-next">
+          <span class="mono" style="font-size:11px;font-weight:700;margin-right:8px;">NEXT</span>
+          <span id="arenaNextSentence">-</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: RESULT SUMMARY ==================== -->
+    <section id="viewResult" class="hidden">
+      <div class="card" style="max-width:680px;margin:20px auto;padding:28px;">
+        <div style="text-align:center;border-bottom:1px solid var(--border);padding-bottom:18px;margin-bottom:18px;">
+          <span id="resStatusTag" class="tag tag-ok">OFFICIAL SAVED</span>
+          <h2 id="resHeading" style="margin:10px 0 6px;font-size:22px;font-weight:800;">측정 완료</h2>
+          <p id="resSubtext" class="meta-text" style="margin:0;"></p>
+        </div>
+
+        <div class="table-wrap" style="margin-bottom:20px;">
+          <table class="tabular">
+            <tbody>
+              <tr><th style="width:140px;">참가자</th><td id="resName" style="font-weight:700;">-</td></tr>
+              <tr><th>부문 / 지문</th><td id="resMeta">-</td></tr>
+              <tr><th>공식 타수 (CPM)</th><td id="resCpm" class="mono" style="font-weight:800;font-size:16px;">0 타/분</td></tr>
+              <tr><th>정확도</th><td id="resAcc" class="mono" style="font-weight:700;">0.0%</td></tr>
+              <tr><th>소요 시간</th><td id="resElapsed" class="mono">0.0초</td></tr>
+              <tr><th>DB 저장 상태</th><td id="resSaveStatus" style="font-weight:700;">-</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid-2">
+          <button type="button" class="btn btn-lg" onclick="switchMainTab('leaderboard')">통합 순위표 보기</button>
+          <button type="button" class="btn btn-primary btn-lg" onclick="resetForNextParticipant()">다음 참가자 접수</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: INTEGRATED LEADERBOARD ==================== -->
+    <section id="viewLeaderboard" class="hidden">
+      <div class="card">
+        <div class="section-head">
+          <div class="section-title-wrap">
+            <span class="idx-pill">RANK</span>
+            <h2 class="section-title">공식 순위표</h2>
+            <span id="lbCountTag" class="tag tabular">총 0건</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <input id="lbSearchInput" class="input" type="text" placeholder="이름 검색" style="width:130px;padding:5px 9px;font-size:12px;" oninput="renderLeaderboard()" />
+            <select id="lbCourseFilter" class="select" style="width:128px;padding:5px 8px;font-size:12px;" onchange="renderLeaderboard()">
+              <option value="all">과목 전체</option>
+              <option value="엔트리">엔트리</option>
+              <option value="파이썬">파이썬</option>
+              <option value="포토샵">포토샵</option>
+              <option value="일러스트레이터">일러스트레이터</option>
+              <option value="ITQ/GTQ">ITQ/GTQ</option>
+            </select>
+            <button type="button" id="lbFilterAll" class="btn btn-sm btn-primary" onclick="setLeaderboardFilter('all')">전체</button>
+            <button type="button" id="lbFilterKo" class="btn btn-sm" onclick="setLeaderboardFilter('ko')">한글부</button>
+            <button type="button" id="lbFilterKe" class="btn btn-sm" onclick="setLeaderboardFilter('ke')">한영부</button>
+            <button type="button" class="btn btn-sm btn-ok" onclick="exportCsv()">CSV 내보내기</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="tabular">
+            <thead>
+              <tr>
+                <th style="width:64px;">순위</th>
+                <th>참가자</th>
+                <th>부문 / 반·과목</th>
+                <th>출제 지문</th>
+                <th style="text-align:right;">타수 (CPM)</th>
+                <th style="text-align:right;">정확도</th>
+                <th>상태 / 비고</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Countdown Overlay -->
+  <div id="countdownOverlay" class="overlay hidden">
+    <div class="countdown-card">
+      <span class="tag tag-dark">OFFICIAL START</span>
+      <div id="countdownNum" class="countdown-num tabular">3</div>
+      <div class="meta-text">잠시 후 측정이 시작됩니다.</div>
+    </div>
+  </div>
+
+  <!-- Supervisor Modal -->
+  <div id="supervisorModal" class="overlay hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="tag tag-dark">SUPERVISOR</span>
+          <h3 class="modal-title">감독관 관제실</h3>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="closeSupervisorModal()">닫기</button>
+      </div>
+
+      <!-- PIN Gate -->
+      <div id="supPinGate" class="modal-body" style="max-width:360px;margin:24px auto;width:100%;">
+        <div class="field">
+          <label class="label" for="supPinInput">감독관 PIN (기본값: 0000)</label>
+          <input id="supPinInput" class="input mono" type="password" maxlength="8" placeholder="PIN 입력" onkeydown="if(event.key==='Enter') verifyPin()" />
+          <div id="supPinError" class="error-msg" style="margin-top:6px;"></div>
+        </div>
+        <button type="button" class="btn btn-primary btn-lg" onclick="verifyPin()">관제실 입장</button>
+      </div>
+
+      <!-- Main Tabs -->
+      <div id="supMain" class="hidden" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+        <div class="tab-bar">
+          <button type="button" id="supTabMonitor" class="tab-btn active" onclick="switchSupTab('monitor')">01 실시간 관제</button>
+          <button type="button" id="supTabPassages" class="tab-btn" onclick="switchSupTab('passages')">02 지문 관리</button>
+          <button type="button" id="supTabSettings" class="tab-btn" onclick="switchSupTab('settings')">03 대회 설정 &amp; DB 관리</button>
+        </div>
+
+        <div class="modal-body">
+          <!-- Tab 01: Monitor -->
+          <div id="supPaneMonitor">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-muted);margin-bottom:14px;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="meta-text" style="font-weight:700;margin-right:4px;">시작 모드:</span>
+                <button type="button" id="btnModeFree" class="btn btn-xs btn-primary" onclick="updateStartMode('free')">자유 시작 (free)</button>
+                <button type="button" id="btnModeSync" class="btn btn-xs" onclick="updateStartMode('sync')">감독관 일제 시작 (sync)</button>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-xs btn-ok" onclick="sendGlobalSignal('start')">일제 시작 신호 전송</button>
+                <button type="button" class="btn btn-xs btn-danger-outline" onclick="sendGlobalSignal('stop')">전체 강제 종료</button>
+              </div>
+            </div>
+
+            <div style="padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-muted);margin-bottom:14px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+                <strong style="font-size:12.5px;">공식 출제 부문 · 지문 설정 (모든 참가자 PC 실시간 동기화)</strong>
+                <span class="meta-text">감독관이 지정한 부문과 지문만 참가자 화면에 표시됩니다</span>
+              </div>
+              <div class="grid-2" style="gap:10px;margin-bottom:10px;">
+                <div>
+                  <label class="label" for="supLockDivSelect" style="margin-bottom:4px;">출제 부문 지정</label>
+                  <select id="supLockDivSelect" class="select" style="padding:7px 10px;font-size:12.5px;" onchange="setLockedDivision(this.value)">
+                    <option value="free">참가자 부문 선택 허용 (한글부 · 한영부)</option>
+                    <option value="ko">한글부만 고정 출제</option>
+                    <option value="ke">한영부만 고정 출제</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="label" for="supPassageModeSelect" style="margin-bottom:4px;">지문 선택 권한</label>
+                  <select id="supPassageModeSelect" class="select" style="padding:7px 10px;font-size:12.5px;" onchange="setPassageSelectMode(this.value)">
+                    <option value="supervisor">감독관 지정 지문만 응시 (참가자 변경 불가)</option>
+                    <option value="participant">참가자 자유 선택 허용</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid-2" style="gap:10px;">
+                <div>
+                  <label class="label" for="supLockKoSelect" style="margin-bottom:4px;">한글부 공식 출제 지문</label>
+                  <select id="supLockKoSelect" class="select" style="padding:7px 10px;font-size:12.5px;" onchange="setOfficialPassage('ko', this.value)"></select>
+                </div>
+                <div>
+                  <label class="label" for="supLockKeSelect" style="margin-bottom:4px;">한영부 공식 출제 지문</label>
+                  <select id="supLockKeSelect" class="select" style="padding:7px 10px;font-size:12.5px;" onchange="setOfficialPassage('ke', this.value)"></select>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="tabular">
+                <thead>
+                  <tr>
+                    <th>참가자 / 세션</th>
+                    <th>부문</th>
+                    <th>지문</th>
+                    <th>진행률</th>
+                    <th>시간</th>
+                    <th style="text-align:right;">타수</th>
+                    <th style="text-align:right;">정확도</th>
+                    <th>상태</th>
+                    <th style="text-align:right;">제어</th>
+                  </tr>
+                </thead>
+                <tbody id="supMonitorTbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Tab 02: Passages -->
+          <div id="supPanePassages" class="hidden">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-muted);margin-bottom:14px;">
+              <div>
+                <strong style="font-size:13px;">내장 공식 지문 10종 (한글부 5 · 한영부 5)</strong>
+                <div class="meta-text">기존 공식 연습 지문 및 기타 지문을 모두 정리하고 10종 지문만 DB에 복원합니다.</div>
+              </div>
+              <button type="button" class="btn btn-sm btn-ok" onclick="cleanAndRestore10Passages()">10종 지문만 남기고 DB 일괄 정리 / 복원</button>
+            </div>
+
+            <div id="supPassageStatusMsg" class="meta-text" style="margin-bottom:10px;font-weight:700;"></div>
+
+            <div class="table-wrap" style="margin-bottom:18px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:74px;">부문</th>
+                    <th>지문 제목</th>
+                    <th style="width:80px;">문장 수</th>
+                    <th style="width:118px;text-align:center;">출제 지정</th>
+                    <th style="width:74px;text-align:right;">삭제</th>
+                  </tr>
+                </thead>
+                <tbody id="supPassagesTbody"></tbody>
+              </table>
+            </div>
+
+            <div style="border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;background:var(--surface-muted);">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+                <strong style="font-size:13.5px;">새 지문 추가 (Firestore DB 실시간 동기화)</strong>
+                <label class="btn btn-xs" style="cursor:pointer;">
+                  .txt 파일 불러오기
+                  <input type="file" accept=".txt" class="hidden" onchange="handleTxtUpload(event)" />
+                </label>
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label class="label" for="newPassDiv">부문</label>
+                  <select id="newPassDiv" class="select">
+                    <option value="ko">한글부 (ko)</option>
+                    <option value="ke">한영부 (ke)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="label" for="newPassTitle">지문 제목</label>
+                  <input id="newPassTitle" class="input" type="text" placeholder="지문 제목 입력" />
+                </div>
+              </div>
+              <div class="field">
+                <label class="label" for="newPassBody">본문 (Ctrl+V 붙여넣기 가능 · 줄바꿈 또는 마침표 기준으로 문장 자동 분리)</label>
+                <textarea id="newPassBody" class="textarea" placeholder="지문 본문을 입력하거나 붙여넣으십시오."></textarea>
+              </div>
+              <div style="display:flex;justify-content:flex-end;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="addNewPassage()">지문 저장 및 DB 동기화</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 03: Settings & DB -->
+          <div id="supPaneSettings" class="hidden">
+            <div class="grid-2">
+              <div>
+                <h4 style="margin:0 0 12px;font-size:13.5px;font-weight:800;">대회 운영 설정 (모든 PC 실시간 동기화)</h4>
+                <div class="field">
+                  <label class="label" for="cfgContestTitle">대회명</label>
+                  <input id="cfgContestTitle" class="input" type="text" maxlength="60" value="제1회 필로소피 그래픽 디자인 학원 타이핑 챔피언십" />
+                </div>
+                <div class="grid-2" style="gap:10px;">
+                  <div class="field">
+                    <label class="label" for="cfgTimeLimit">제한 시간 (초)</label>
+                    <input id="cfgTimeLimit" class="input mono" type="number" min="0" max="3600" value="180" />
+                    <div class="meta-text" style="margin-top:4px;font-size:11.5px;">0 입력 시 제한 시간 없음(무제한 · 지문 완료 시 종료)</div>
+                    <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;">
+                      <button type="button" class="btn btn-xs" onclick="setTimeLimitPreset(0)">무제한(0)</button>
+                      <button type="button" class="btn btn-xs" onclick="setTimeLimitPreset(180)">180초</button>
+                      <button type="button" class="btn btn-xs" onclick="setTimeLimitPreset(300)">300초</button>
+                      <button type="button" class="btn btn-xs" onclick="setTimeLimitPreset(600)">600초</button>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label class="label" for="cfgCountdown">카운트다운 (초)</label>
+                    <input id="cfgCountdown" class="input mono" type="number" min="0" max="10" value="3" />
+                  </div>
+                </div>
+                <div class="grid-2" style="gap:10px;">
+                  <div class="field">
+                    <label class="label" for="cfgMinAcc">정확도 기준 (%)</label>
+                    <input id="cfgMinAcc" class="input mono" type="number" min="0" max="100" step="0.5" value="95" />
+                  </div>
+                  <div class="field">
+                    <label class="label" for="cfgPin">감독관 PIN (4~8자리)</label>
+                    <input id="cfgPin" class="input mono" type="text" maxlength="8" value="0000" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="label" for="cfgSubjects">수강 과목 칩 목록 (쉼표로 구분)</label>
+                  <input id="cfgSubjects" class="input" type="text" value="엔트리, 파이썬, 포토샵, 일러스트레이터, ITQ/GTQ" />
+                </div>
+                <div class="field" style="margin-bottom:10px;">
+                  <span class="label">부정행위 방지 및 실격(DQ) 규칙</span>
+                  <div class="check-list">
+                    <label class="check-row">
+                      <input id="cfgAntiTab" type="checkbox" checked />
+                      <span>경기 중 창/탭 이탈 시 즉시 실격(DQ)</span>
+                    </label>
+                    <label class="check-row">
+                      <input id="cfgAntiPaste" type="checkbox" checked />
+                      <span>붙여넣기 · 비정상 대량 입력 시 즉시 실격(DQ)</span>
+                    </label>
+                    <label class="check-row">
+                      <input id="cfgAntiCaret" type="checkbox" checked />
+                      <span>방향키 · 마우스 커서 뒤로 이동 차단</span>
+                    </label>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-primary btn-lg" onclick="saveSettings()">설정 저장 및 전체 동기화</button>
+              </div>
+
+              <div>
+                <h4 style="margin:0 0 12px;font-size:13.5px;font-weight:800;">Firestore 연결 및 진단</h4>
+                <div class="table-wrap">
+                  <table class="tabular">
+                    <tbody>
+                      <tr><th style="width:120px;">Project ID</th><td class="mono" style="font-weight:700;">typing-contest-7d0b2</td></tr>
+                      <tr><th>연결 상태</th><td id="diagConnState" class="mono" style="font-weight:700;">-</td></tr>
+                      <tr><th>passages</th><td id="diagCountPassages">0건</td></tr>
+                      <tr><th>records</th><td id="diagCountRecords">0건</td></tr>
+                      <tr><th>sessions</th><td id="diagCountSessions">0건</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div id="diagErrorBox" class="error-box hidden"></div>
+
+                <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
+                  <button type="button" class="btn" onclick="backupJson()">DB 전체 JSON 백업</button>
+                  <button type="button" class="btn" onclick="confirmClearAllSessions()">세션(sessions) 정리</button>
+                  <button type="button" class="btn btn-danger" onclick="confirmClearAllRecords()">기록(records) 전체 초기화</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal -->
+  <div id="confirmModal" class="overlay hidden" style="z-index:90;">
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <h3 id="confirmTitle" class="modal-title">확인</h3>
+      </div>
+      <div class="modal-body">
+        <p id="confirmBody" style="margin:0 0 18px;font-size:13.5px;color:var(--ink-secondary);"></p>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn btn-sm" onclick="closeConfirm()">취소</button>
+          <button type="button" id="confirmOkBtn" class="btn btn-sm btn-danger">확인</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      initializeFirestore,
+      collection,
+      doc,
+      getDoc,
+      getDocs,
+      setDoc,
+      deleteDoc,
+      onSnapshot,
+      writeBatch
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA1e7bttcJ8xrthiRXig1cn6lasq35Jx4M",
+      authDomain: "typing-contest-7d0b2.firebaseapp.com",
+      databaseURL: "https://typing-contest-7d0b2-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "typing-contest-7d0b2",
+      storageBucket: "typing-contest-7d0b2.firebasestorage.app",
+      messagingSenderId: "298306531713",
+      appId: "1:298306531713:web:56dd362cace64bae527880"
+    };
+
+    const SEED_VERSION = "v2027-10passages-clean";
+
+    const OFFICIAL_PASSAGES = [
+      {
+        id: "ko-2018-encoding",
+        division: "ko",
+        title: "2018학년도 수능 기출 기반 — 디지털 데이터의 부호화",
+        sentences: [
+          "디지털 통신은 정보를 보내는 송신기, 데이터가 지나가는 통로인 채널, 정보를 받는 수신기로 이루어지며, 자료를 빠르고 정확하게 옮기기 위해 부호화 절차를 거친다.",
+          "송신기에서는 먼저 데이터 용량을 줄이는 소스 부호화를 수행한다.",
+          "이는 전달할 기호를 영과 일로 된 이진 부호로 바꾸는 과정으로, 자주 쓰이는 기호일수록 짧은 부호를 배정해 전체 길이를 압축한다.",
+          "이어서 전송 도중 생기는 오류를 찾아내고 고치기 위한 채널 부호화가 진행된다.",
+          "통신 통로의 잡음 때문에 신호가 깨지는 일을 막으려고 원래 부호 뒤에 똑같은 숫자를 여러 번 덧붙여 내보내는 방식이다.",
+          "덕분에 중간에 일부 값이 바뀌더라도 수신기 쪽에서 다수결 원리로 원래 신호를 정확히 가려낼 수 있다.",
+          "마지막으로 선 부호화 단계에서는 이진 부호를 실제 전선이나 전파로 보낼 수 있는 전기 신호로 바꾼다.",
+          "수신기는 도착한 전기 신호를 거꾸로 해독해 처음의 기호로 되돌림으로써, 먼 거리에서도 잡음의 방해를 이겨내고 방대한 문자와 영상 자료를 손실 없이 안정적으로 주고받는다."
+        ]
+      },
+      {
+        id: "ko-2021-rendering",
+        division: "ko",
+        title: "2021학년도 수능 기출 기반 — 모델링과 렌더링",
+        sentences: [
+          "실물을 찍어 그대로 보여주는 자연 영상과 달리 입체 합성 영상을 만들려면 모델링과 렌더링 과정을 거쳐야 한다.",
+          "먼저 모델링은 가상 공간 속에 놓인 물체의 형태와 크기, 위치, 표면 재질 같은 고유 특성을 정하거나 고치는 작업이다.",
+          "이때 물체의 겉면은 세 꼭짓점이 이루는 작은 삼각형들을 그물처럼 이어 붙여 정밀하게 나타낸다.",
+          "물체가 커지거나 작아지면 꼭짓점 사이의 거리는 달라지지만 꼭짓점 수나 배열 비율은 유지된다.",
+          "다음으로 렌더링은 앞서 만든 입체 정보를 바탕으로 특정 시점에서 바라본 평면 화면을 그려내는 단계이다.",
+          "화면을 잘게 쪼갠 점인 화소마다 밝기와 색깔 값을 계산해 넣는데, 조명과 그림자, 다른 물체에 가려지는 부분까지 따져 입체감과 원근감을 살린다.",
+          "화면을 이루는 화소가 많아질수록 화질은 선명해지지만 계산량이 늘어나 처리 시간이 길어진다.",
+          "그래서 요즘은 수천 개의 작은 연산 장치가 동시에 화소 값을 계산하는 그래픽 처리 장치를 활용해 고화질 장면을 빠르게 완성한다.",
+          "이렇게 완성된 장면 하나가 프레임이 되며, 여러 프레임이 이어져 생생한 입체 영상이 탄생한다."
+        ]
+      },
+      {
+        id: "ko-2022-hypervisor",
+        division: "ko",
+        title: "2022학년도 9월 모평 기출 기반 — 클라우드 컴퓨팅과 하이퍼바이저",
+        sentences: [
+          "클라우드 컴퓨팅은 인터넷을 통해 정보 기술 자원을 빌려 쓰는 기술로, 그 핵심에는 물리적 서버 하나를 여러 개의 가상 머신으로 나누어 쓰는 가상화 기술이 자리 잡고 있다.",
+          "이때 하드웨어 자원을 각 가상 머신에 효율적으로 배분하고 관리하는 소프트웨어가 바로 하이퍼바이저이다.",
+          "하이퍼바이저는 구동 방식에 따라 크게 두 가지로 나뉜다.",
+          "우선 1형 방식은 서버의 물리적 하드웨어 위에 하이퍼바이저가 직접 설치되어 별도의 운영체제 없이 하드웨어를 제어하므로 실행 속도가 빠르고 보안성이 뛰어나다.",
+          "반면 2형 방식은 윈도우나 리눅스 같은 기존 호스트 운영체제 위에 일반 응용 프로그램처럼 설치되어 작동한다.",
+          "2형 방식은 설치와 관리가 간편하다는 장점이 있지만, 호스트 운영체제를 한 단계 거쳐 하드웨어에 접근해야 하므로 성능 저하가 발생할 수 있다.",
+          "오늘날 대규모 데이터 센터에서는 안정성과 효율성을 극대화하기 위해 주로 1형 하이퍼바이저를 채택하여 수많은 사용자에게 독립적인 클라우드 환경을 안정적으로 제공하고 있다."
+        ]
+      },
+      {
+        id: "ko-2022-autonomous",
+        division: "ko",
+        title: "2022학년도 수능 기출 기반 — 자율주행 카메라의 3D 좌표 변환과 데이터",
+        sentences: [
+          "자율주행 차량의 안전 운행을 위해서는 주변 사물의 정확한 위치를 파악하는 기술이 필수적이다.",
+          "차량에 장착된 카메라는 3차원 실제 공간의 물체를 2차원 이미지 센서에 투영하여 픽셀 단위의 디지털 데이터로 기록한다.",
+          "이때 실제 공간의 3차원 좌표가 카메라 내부의 2차원 평면 좌표로 변환되는 과정을 이해하기 위해 바늘구멍 카메라 모델이 주로 활용된다.",
+          "그러나 렌즈의 굴절률이나 조립 오차로 인해 촬영된 영상에는 기하학적 왜곡이 발생하게 된다.",
+          "이를 보정하기 위해 차량의 전자 제어 장치는 사전에 측정된 카메라의 내부 매개변수와 외부 매개변수를 이용해 왜곡을 펴는 보정 연산을 수행한다.",
+          "보정이 완료된 영상 데이터는 심층 학습 기반의 합성곱 신경망 알고리즘으로 전달되어 보행자나 차선 같은 객체를 실시간으로 인식하는 데 쓰인다.",
+          "이처럼 정밀한 좌표 변환과 고속 영상 처리 기술이 결합되면서 자율주행 시스템은 복잡한 도로 환경에서도 오차를 최소화하며 주행 경로를 안전하게 판단할 수 있다."
+        ]
+      },
+      {
+        id: "ko-network-layers",
+        division: "ko",
+        title: "컴퓨터 네트워크의 계층 구조와 데이터 전송 원리",
+        sentences: [
+          "인터넷을 통해 멀리 떨어진 컴퓨터들이 서로 데이터를 주고받기 위해서는 명확한 통신 규약이 필요하다.",
+          "현대 네트워크는 복잡한 통신 과정을 효율적으로 관리하기 위해 기능을 여러 단계로 나눈 계층 모델을 사용한다.",
+          "송신 측 컴퓨터에서 보낸 데이터는 상위 응용 계층에서 시작해 하위 물리 계층으로 내려가며 각 계층의 제어 정보가 담긴 헤더가 차례로 붙는다.",
+          "이렇게 포장된 데이터 조각을 패킷이라고 부르며, 패킷은 수많은 중계 장치를 거쳐 목적지까지 이동한다.",
+          "이때 각 중계 장치는 패킷에 적힌 목적지 주소를 확인해 가장 빠르고 안정적인 경로를 찾아 전달하는 경로 설정 기능을 수행한다.",
+          "수신 측에 도착한 패킷은 전송될 때와 반대로 하위 계층부터 상위 계층으로 올라가며 헤더가 하나씩 제거되어 원래의 데이터로 복원된다.",
+          "만약 전송 도중 일부 패킷이 유실되거나 순서가 뒤바뀌더라도, 전송 계층의 오류 제어 기능이 이를 감지하고 재전송을 요청해 데이터의 무결성을 보장한다.",
+          "이러한 계층적 설계 덕분에 서로 다른 기종의 컴퓨터와 통신망이 연결된 환경에서도 전 세계 사용자들이 끊김 없이 안정적으로 정보를 교환할 수 있다."
+        ]
+      },
+      {
+        id: "ke-2021-gpu",
+        division: "ke",
+        title: "2021학년도 수능 기출 기반 - 3D 애니메이션과 GPU 병렬 연산",
+        sentences: [
+          "3D 애니메이션은 모델링과 렌더링 과정을 거쳐 완성된다.",
+          "모델링은 3차원 가상 공간에서 물체의 모양과 크기, 위치 등을 수치로 표현하는 단계이며, 렌더링은 이렇게 만들어진 물체에 빛과 그림자를 적용해 2차원 화면으로 변환하는 과정이다.",
+          "이때 화면을 구성하는 최소 단위인 픽셀의 색상값을 일일이 계산해야 하므로 연산량이 기하급수적으로 늘어난다.",
+          "기존 컴퓨터의 CPU는 복잡한 명령을 순서대로 처리하는 직렬 연산에 최적화되어 있어, 수백만 개에 달하는 픽셀을 실시간으로 계산하는 데 한계가 있었다.",
+          "이를 극복하기 위해 등장한 GPU는 단순한 산술 연산을 수행하는 수천 개의 코어를 탑재해 데이터를 동시에 처리하는 병렬 연산 구조를 채택했다.",
+          "CPU가 소수의 정예 인력으로 까다로운 문제를 하나씩 해결한다면, GPU는 수많은 작업자가 단순 작업을 동시에 분담하여 처리 속도를 비약적으로 높이는 방식이다.",
+          "오늘날 GPU는 그래픽 처리를 넘어 AI와 빅데이터 분석 같은 고성능 컴퓨팅 영역에서도 핵심적인 역할을 담당하고 있다."
+        ]
+      },
+      {
+        id: "ke-2022-hypervisor",
+        division: "ke",
+        title: "2022학년도 9월 모평 기출 기반 - 클라우드 컴퓨팅과 하이퍼바이저",
+        sentences: [
+          "클라우드 컴퓨팅은 인터넷을 통해 IT 자원을 빌려 쓰는 기술로, 그 핵심에는 물리적 서버 하나를 여러 개의 가상 머신인 VM으로 나누어 쓰는 가상화 기술이 자리 잡고 있다.",
+          "이때 하드웨어 자원을 각 VM에 효율적으로 배분하고 관리하는 소프트웨어가 바로 하이퍼바이저(Hypervisor)이다.",
+          "하이퍼바이저는 구동 방식에 따라 크게 두 가지로 나뉜다.",
+          "우선 Type 1 방식은 서버의 물리적 하드웨어 위에 하이퍼바이저가 직접 설치되어 OS 없이 하드웨어를 제어하므로 실행 속도가 빠르고 보안성이 뛰어나다.",
+          "반면 Type 2 방식은 Windows나 Linux 같은 기존 호스트 OS 위에 일반 응용 프로그램처럼 설치되어 작동한다.",
+          "Type 2는 설치와 관리가 간편하다는 장점이 있지만, 호스트 OS를 한 단계 거쳐 하드웨어에 접근해야 하므로 성능 저하가 발생할 수 있다.",
+          "오늘날 대규모 데이터 센터에서는 안정성과 효율성을 극대화하기 위해 주로 Type 1 하이퍼바이저를 채택하여 수많은 사용자에게 독립적인 클라우드 환경을 안정적으로 제공하고 있다."
+        ]
+      },
+      {
+        id: "ke-2022-autonomous",
+        division: "ke",
+        title: "2022학년도 수능 기출 기반 - 자율주행 카메라의 3D 좌표 변환과 데이터 처리",
+        sentences: [
+          "자율주행 차량의 안전 운행을 위해서는 주변 사물의 정확한 위치를 파악하는 기술이 필수적이다.",
+          "차량에 장착된 카메라는 3차원 실제 공간의 물체를 2차원 이미지 센서에 투영하여 픽셀 단위의 디지털 데이터로 기록한다.",
+          "이때 실제 공간의 3D 좌표가 카메라 내부의 2D 평면 좌표로 변환되는 과정을 이해하기 위해 핀홀 카메라 모델이 주로 활용된다.",
+          "그러나 렌즈의 굴절률이나 조립 오차로 인해 촬영된 영상에는 기하학적 왜곡이 발생하게 된다.",
+          "이를 보정하기 위해 차량의 ECU는 사전에 측정된 카메라의 내부 파라미터와 외부 파라미터를 이용해 왜곡을 펴는 캘리브레이션(Calibration) 연산을 수행한다.",
+          "보정이 완료된 영상 데이터는 딥러닝 기반의 CNN 알고리즘으로 전달되어 보행자나 차선 같은 객체를 실시간으로 인식하는 데 쓰인다.",
+          "이처럼 정밀한 좌표 변환과 고속 영상 처리 기술이 결합되면서 자율주행 시스템은 복잡한 도로 환경에서도 오차를 최소화하며 주행 경로를 안전하게 판단할 수 있다."
+        ]
+      },
+      {
+        id: "ke-2027-tlb",
+        division: "ke",
+        title: "2027학년도 수능 기출 기반 - 가상 메모리와 TLB의 주소 변환 원리",
+        sentences: [
+          "현대 컴퓨터의 OS는 제한된 용량의 RAM을 효율적으로 관리하기 위해 가상 메모리 기법을 사용한다.",
+          "프로그램이 실행될 때 CPU는 실제 물리 주소 대신 가상의 논리 주소를 생성하며, 메모리 관리 장치인 MMU가 이를 물리 주소로 변환한다.",
+          "이때 논리 주소와 물리 주소의 대응 정보를 저장해 둔 표가 페이지 테이블이다.",
+          "하지만 페이지 테이블 역시 RAM에 저장되어 있어, 데이터를 한 번 읽을 때마다 메모리에 두 번 접근해야 하는 속도 저하 문제가 발생한다.",
+          "이를 해결하기 위해 CPU 내부에는 최근 참조한 주소 변환 정보를 임시로 보관하는 고속 캐시 메모리인 TLB가 탑재된다.",
+          "CPU가 요청한 주소 정보가 TLB에 존재하면 곧바로 물리 주소를 얻는 TLB Hit가 일어나 처리 속도가 매우 빨라진다.",
+          "반면 원하는 정보가 없어 RAM의 페이지 테이블을 직접 조회해야 하는 경우를 TLB Miss라고 부른다.",
+          "이처럼 OS와 하드웨어의 유기적인 주소 변환 메커니즘 덕분에 사용자는 실제 물리 메모리보다 훨씬 큰 프로그램도 원활하게 실행할 수 있다."
+        ]
+      },
+      {
+        id: "ke-tcpip-routing",
+        division: "ke",
+        title: "TCP/IP 네트워크 프로토콜과 패킷 라우팅 원리",
+        sentences: [
+          "인터넷을 통해 수많은 기기가 데이터를 주고받기 위해서는 표준 통신 규약인 TCP/IP 프로토콜이 필수적이다.",
+          "현대 네트워크는 복잡한 통신 과정을 체계적으로 관리하기 위해 기능을 세분화한 계층 구조를 채택하고 있다.",
+          "송신 측 단말에서 생성된 데이터는 HTTP 같은 응용 계층에서 시작해 하위 계층으로 내려가며 각 단계의 제어 정보가 담긴 Header가 순차적으로 결합된다.",
+          "이렇게 캡슐화된 전송 단위를 Packet이라 하며, 각 Packet은 수많은 Router를 거쳐 목적지까지 이동한다.",
+          "이때 Router는 Packet에 기록된 IP 주소를 분석해 최적의 경로를 탐색하는 Routing 작업을 수행한다.",
+          "수신 측에 도착한 Packet은 송신 과정과 반대로 하위 계층부터 상위 계층으로 올라가며 Header가 제거되어 원본 데이터로 복원된다.",
+          "만약 네트워크 혼잡으로 일부 Packet이 손실되거나 순서가 어긋나더라도, 전송 계층의 TCP가 ACK 신호를 통해 이를 감지하고 재전송을 요청하여 데이터의 신뢰성을 유지한다.",
+          "이러한 계층적 아키텍처 덕분에 서로 다른 OS와 하드웨어를 사용하는 전 세계 시스템들이 표준화된 방식으로 안전하게 통신할 수 있다."
+        ]
+      }
+    ];
+
+    const BUILTIN_IDS = new Set(OFFICIAL_PASSAGES.map((p) => p.id));
+    const deletedLegacyIds = new Set();
+
+    function isLegacyPracticePassage(id, data) {
+      const safeId = String(id || "").trim();
+      if (BUILTIN_IDS.has(safeId)) return false;
+      const obj = data && typeof data === "object" ? data : {};
+      if (obj.isDefault === true) return true;
+      const title = String(obj.title || "");
+      if (/공식\s*연습|연습\s*지문|공식\s*지문|기본\s*지문|필로소피.*공식/i.test(title)) return true;
+      if (/^(default|official|practice|seed)[-_]?(ko|ke|koen|1|2)/i.test(safeId)) return true;
+      if (/^(ko|ke)[-_](default|official|practice)/i.test(safeId)) return true;
+      return false;
+    }
+
+    function purgeLegacyFromLocalStorage() {
+      try {
+        for (let i = localStorage.length - 1; i >= 0; i--) {
+          const key = localStorage.key(i);
+          if (!key || !/passage|typing|contest|phde/i.test(key)) continue;
+          const raw = localStorage.getItem(key);
+          if (!raw) continue;
+          try {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              const filtered = parsed.filter((item) => !isLegacyPracticePassage(item && item.id, item));
+              if (filtered.length !== parsed.length) {
+                localStorage.setItem(key, JSON.stringify(filtered));
+              }
+            }
+          } catch (e) {}
+        }
+      } catch (e) {}
+    }
+
+    const DEFAULT_SETTINGS = {
+      contestTitle: "제1회 필로소피 그래픽 디자인 학원 타이핑 챔피언십",
+      timeLimit: 180,
+      timeLimitSec: 180,
+      countdownSec: 3,
+      minAccuracy: 95,
+      pin: "0000",
+      startMode: "free",
+      signal: "idle",
+      signalSeq: 0,
+      passagesSeedVersion: "",
+      lockedDivision: "free",
+      passageSelectMode: "supervisor",
+      lockedPassageKo: "ko-2018-encoding",
+      lockedPassageKe: "ke-2021-gpu",
+      antiCheatTabSwitch: true,
+      antiCheatPaste: true,
+      antiCheatCaretLock: true,
+      subjectsList: ["엔트리", "파이썬", "포토샵", "일러스트레이터", "ITQ/GTQ"]
+    };
+
+    const sessionId = (() => {
+      try {
+        let id = sessionStorage.getItem("phde_tc_session_id");
+        if (!id) {
+          id = "pc-" + Math.random().toString(36).slice(2, 9);
+          sessionStorage.setItem("phde_tc_session_id", id);
+        }
+        return id;
+      } catch (e) {
+        return "pc-" + Math.random().toString(36).slice(2, 9);
+      }
+    })();
+
+    const state = {
+      db: null,
+      dbConnected: false,
+      lastDbError: "",
+      settings: { ...DEFAULT_SETTINGS },
+      passages: OFFICIAL_PASSAGES.map((p, idx) => ({ ...p, order: idx })),
+      records: [],
+      sessions: [],
+      mainTab: "register",
+      selectedDivision: "ko",
+      selectedPassageId: "ko-2018-encoding",
+      selectedSubjects: [],
+      lbFilter: "all",
+      supAuthed: false,
+      supTab: "monitor",
+      lastSignalSeq: -1,
+      lastRemoteActionId: ""
+    };
+
+    const arena = {
+      phase: "idle",
+      name: "",
+      className: "",
+      subjects: [],
+      division: "ko",
+      passage: null,
+      isRematch: false,
+      sentenceIdx: 0,
+      completedInputs: [],
+      isComposing: false,
+      resettingInput: false,
+      lastAutoAdvanceMs: 0,
+      prevInputLen: 0,
+      startTimeMs: 0,
+      accumulatedTypingMs: 0,
+      sentenceStartTs: null,
+      remainingSec: 180,
+      elapsedDisplaySec: 0,
+      timerId: null,
+      countdownId: null,
+      lastSessionSyncMs: 0
+    };
+
+    function getTimeLimitSec() {
+      const raw = state.settings.timeLimitSec ?? state.settings.timeLimit ?? 180;
+      const n = Number(raw);
+      return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 180;
+    }
+
+    function formatMmSs(sec) {
+      const safe = Math.max(0, Math.floor(Number(sec) || 0));
+      const m = String(Math.floor(safe / 60)).padStart(2, "0");
+      const s = String(safe % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    /* Hangul Jamo Decomposition & 2-Bulsik Stroke Counter */
+    const CHO = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+    const JUNG = ["ㅏ","ㅐ","ㅑ","ㅒ","ㅓ","ㅔ","ㅕ","ㅖ","ㅗ","ㅘ","ㅙ","ㅚ","ㅛ","ㅜ","ㅝ","ㅞ","ㅟ","ㅠ","ㅡ","ㅢ","ㅣ"];
+    const JONG = ["","ㄱ","ㄲ","ㄳ","ㄴ","ㄵ","ㄶ","ㄷ","ㄹ","ㄺ","ㄻ","ㄼ","ㄽ","ㄾ","ㄿ","ㅀ","ㅁ","ㅂ","ㅄ","ㅅ","ㅆ","ㅇ","ㅈ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+
+    const COMP_JUNG = { "ㅘ":"ㅗㅏ", "ㅙ":"ㅗㅐ", "ㅚ":"ㅗㅣ", "ㅝ":"ㅜㅓ", "ㅞ":"ㅜㅔ", "ㅟ":"ㅜㅣ", "ㅢ":"ㅡㅣ" };
+    const COMP_JONG = {
+      "ㄳ":"ㄱㅅ","ㄵ":"ㄴㅈ","ㄶ":"ㄴㅎ","ㄺ":"ㄹㄱ","ㄻ":"ㄹㅁ",
+      "ㄼ":"ㄹㅂ","ㄽ":"ㄹㅅ","ㄾ":"ㄹㅌ","ㄿ":"ㄹㅍ","ㅀ":"ㄹㅎ","ㅄ":"ㅂㅅ"
+    };
+
+    const DOUBLE_CHO = new Set(["ㄲ","ㄸ","ㅃ","ㅆ","ㅉ"]);
+    const DOUBLE_JUNG = new Set(["ㅒ","ㅖ","ㅘ","ㅙ","ㅚ","ㅝ","ㅞ","ㅟ","ㅢ"]);
+    const DOUBLE_JONG = new Set(["ㄲ","ㄳ","ㄵ","ㄶ","ㄺ","ㄻ","ㄼ","ㄽ","ㄾ","ㄿ","ㅀ","ㅄ","ㅆ"]);
+
+    function decomposeForPrefix(str) {
+      let out = "";
+      for (let i = 0; i < str.length; i++) {
+        const code = str.charCodeAt(i);
+        if (code >= 0xAC00 && code <= 0xD7A3) {
+          const off = code - 0xAC00;
+          const c = CHO[Math.floor(off / 588)];
+          const j = JUNG[Math.floor((off % 588) / 28)];
+          const k = JONG[off % 28];
+          out += c + (COMP_JUNG[j] || j) + (k ? (COMP_JONG[k] || k) : "");
+        } else {
+          out += str[i];
+        }
+      }
+      return out;
+    }
+
+    function isHangulPrefixMatch(targetChar, typedChar) {
+      if (!targetChar || !typedChar) return false;
+      if (targetChar === typedChar) return true;
+      return decomposeForPrefix(targetChar).startsWith(decomposeForPrefix(typedChar));
+    }
+
+    function countKeystrokes(str) {
+      let n = 0;
+      for (let i = 0; i < str.length; i++) {
+        const code = str.charCodeAt(i);
+        if (code >= 0xAC00 && code <= 0xD7A3) {
+          const off = code - 0xAC00;
+          const c = CHO[Math.floor(off / 588)];
+          const j = JUNG[Math.floor((off % 588) / 28)];
+          const k = JONG[off % 28];
+          n += DOUBLE_CHO.has(c) ? 2 : 1;
+          n += DOUBLE_JUNG.has(j) ? 2 : 1;
+          if (k) n += DOUBLE_JONG.has(k) ? 2 : 1;
+        } else {
+          n += 1;
+        }
+      }
+      return n;
+    }
+
+    function normalizeDivision(val) {
+      const s = String(val || "").trim().toLowerCase();
+      if (s === "ke" || s === "koen" || s === "한영부" || s === "en") return "ke";
+      return "ko";
+    }
+
+    function splitIntoSentences(raw) {
+      if (Array.isArray(raw)) return raw.map((s) => String(s || "").trim()).filter(Boolean);
+      const text = String(raw || "").replace(/\r\n/g, "\n").trim();
+      if (!text) return [];
+      const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
+      const out = [];
+      lines.forEach((line) => {
+        if (line.length > 130) {
+          const parts = line.match(/[^.!?]+[.!?]*/g) || [line];
+          parts.map((p) => p.trim()).filter(Boolean).forEach((p) => out.push(p));
+        } else {
+          out.push(line);
+        }
+      });
+      return out;
+    }
+
+    function normalizePassageDoc(docSnap) {
+      const data = docSnap.data ? docSnap.data() : docSnap;
+      if (!data || typeof data !== "object") return null;
+      const sentences = splitIntoSentences(data.sentences ?? data.text ?? data.content ?? data.body);
+      if (sentences.length === 0) return null;
+      return {
+        id: String(docSnap.id || data.id),
+        division: normalizeDivision(data.division),
+        title: String(data.title || "제목 없는 지문").trim(),
+        sentences,
+        order: typeof data.order === "number" ? data.order : 999,
+        createdAt: Number(data.createdAt || 0)
+      };
+    }
+
+    function updateDbBadge(connected, errMsg = "") {
+      state.dbConnected = connected;
+      if (errMsg !== undefined && errMsg !== "") state.lastDbError = errMsg;
+
+      const badge = document.getElementById("dbBadge");
+      const dot = document.getElementById("dbDot");
+      const text = document.getElementById("dbBadgeText");
+      const diagState = document.getElementById("diagConnState");
+      const diagErr = document.getElementById("diagErrorBox");
+      const diagBanner = document.getElementById("diagBanner");
+      const diagBannerText = document.getElementById("diagBannerText");
+
+      if (badge) badge.className = connected ? "db-badge connected" : "db-badge offline";
+      if (dot) dot.className = connected ? "dot dot-ok" : "dot dot-dq";
+      if (text) text.textContent = connected ? "DB CONNECTED" : "DB OFFLINE";
+      if (diagState) {
+        diagState.textContent = connected ? "CONNECTED" : "OFFLINE / ERROR";
+        diagState.style.color = connected ? "var(--status-ok)" : "var(--status-dq)";
+      }
+
+      if (state.lastDbError) {
+        if (diagErr) {
+          diagErr.textContent = state.lastDbError;
+          diagErr.classList.remove("hidden");
+        }
+        if (diagBanner && diagBannerText) {
+          diagBannerText.textContent = state.lastDbError;
+          diagBanner.classList.remove("hidden");
+        }
+      } else {
+        if (diagErr) {
+          diagErr.textContent = "";
+          diagErr.classList.add("hidden");
+        }
+        if (diagBanner) diagBanner.classList.add("hidden");
+      }
+    }
+
+    async function seedBuiltInPassagesToDb(showExplicitToast = false, deleteAllOther = false) {
+      if (!state.db) return false;
+      try {
+        if (deleteAllOther) {
+          const existingSnap = await getDocs(collection(state.db, "passages"));
+          for (const d of existingSnap.docs) {
+            if (!BUILTIN_IDS.has(d.id)) {
+              await deleteDoc(doc(state.db, "passages", d.id));
+            }
+          }
+        }
+        for (let idx = 0; idx < OFFICIAL_PASSAGES.length; idx++) {
+          const p = OFFICIAL_PASSAGES[idx];
+          await setDoc(doc(state.db, "passages", p.id), {
+            ...p,
+            order: idx,
+            createdAt: Date.now()
+          });
+        }
+        await setDoc(doc(state.db, "config", "main"), {
+          ...state.settings,
+          passagesSeedVersion: SEED_VERSION,
+          updatedAt: Date.now()
+        }, { merge: true });
+
+        state.settings.passagesSeedVersion = SEED_VERSION;
+        state.lastDbError = "";
+        updateDbBadge(true);
+        const msg = deleteAllOther
+          ? "기존 연습/기타 지문을 모두 정리하고 10종 지문만 DB에 복원했습니다."
+          : "10종 지문이 Firebase DB에 정상 업로드되었습니다.";
+        const statusEl = document.getElementById("supPassageStatusMsg");
+        if (statusEl) { statusEl.textContent = msg; statusEl.style.color = "var(--status-ok)"; }
+        if (showExplicitToast) showToast(msg);
+        return true;
+      } catch (err) {
+        const errMsg = `업로드 실패 (${err.code || "error"}): ${err.message}`;
+        state.lastDbError = errMsg;
+        updateDbBadge(state.dbConnected, errMsg);
+        const statusEl = document.getElementById("supPassageStatusMsg");
+        if (statusEl) { statusEl.textContent = errMsg; statusEl.style.color = "var(--status-dq)"; }
+        if (showExplicitToast) showToast(errMsg);
+        return false;
+      }
+    }
+
+    function applyPassagesList(docs) {
+      const list = [];
+      for (const d of docs) {
+        const raw = d.data ? d.data() : d;
+        if (isLegacyPracticePassage(d.id, raw)) {
+          if (state.db && !deletedLegacyIds.has(d.id)) {
+            deletedLegacyIds.add(d.id);
+            deleteDoc(doc(state.db, "passages", d.id)).catch(() => {});
+          }
+          continue;
+        }
+        const norm = normalizePassageDoc(d);
+        if (norm) list.push(norm);
+      }
+      list.sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || (a.createdAt || 0) - (b.createdAt || 0));
+      state.passages = list;
+      ensureValidSelection();
+      syncWaitingPassageIfNeeded();
+      renderAll();
+    }
+
+    function getLockedPassageId(div) {
+      return div === "ke"
+        ? String(state.settings.lockedPassageKe || "").trim()
+        : String(state.settings.lockedPassageKo || "").trim();
+    }
+
+    function getValidLockedPassage(div) {
+      const mode = state.settings.passageSelectMode || "supervisor";
+      const divList = state.passages.filter((p) => p.division === div);
+      if (divList.length === 0) return null;
+      const lockedId = getLockedPassageId(div);
+      const found = lockedId ? divList.find((p) => p.id === lockedId) : null;
+      if (mode === "participant") return null;
+      return found || divList[0];
+    }
+
+    function ensureValidSelection() {
+      if (state.settings.lockedDivision === "ko" || state.settings.lockedDivision === "ke") {
+        state.selectedDivision = state.settings.lockedDivision;
+      }
+      const locked = getValidLockedPassage(state.selectedDivision);
+      if (locked) {
+        state.selectedPassageId = locked.id;
+        return;
+      }
+      const divList = state.passages.filter((p) => p.division === state.selectedDivision);
+      if (divList.length === 0) {
+        state.selectedPassageId = "";
+        return;
+      }
+      if (!divList.some((p) => p.id === state.selectedPassageId)) {
+        state.selectedPassageId = divList[0].id;
+      }
+    }
+
+    function syncWaitingPassageIfNeeded() {
+      if (arena.phase !== "waiting") return;
+      let changed = false;
+      if ((state.settings.lockedDivision === "ko" || state.settings.lockedDivision === "ke") && arena.division !== state.settings.lockedDivision) {
+        arena.division = state.settings.lockedDivision;
+        const waitDivEl = document.getElementById("waitDivision");
+        if (waitDivEl) waitDivEl.textContent = arena.division === "ke" ? "한영부" : "한글부";
+        changed = true;
+      }
+      const locked = getValidLockedPassage(arena.division);
+      if (locked && (!arena.passage || arena.passage.id !== locked.id)) {
+        arena.passage = locked;
+        const waitEl = document.getElementById("waitPassage");
+        if (waitEl) waitEl.textContent = locked.title;
+        changed = true;
+      }
+      if (changed) {
+        syncSessionToDb("waiting");
+        showToast(`감독관 출제 설정 변경: ${arena.division === "ke" ? "한영부" : "한글부"} · [${arena.passage ? arena.passage.title : "-"}]`);
+      }
+    }
+
+    /* Firebase Initialization & Dual Sync (Mobile LongPolling) */
+    async function initFirebase() {
+      purgeLegacyFromLocalStorage();
+      setupArenaInputListeners();
+      ensureValidSelection();
+      renderAll();
+
+      try {
+        const app = initializeApp(firebaseConfig);
+        state.db = initializeFirestore(app, {
+          experimentalForceLongPolling: true,
+          useFetchStreams: false
+        });
+
+        // 1. Initial direct fetch for immediate mobile sync
+        const cfgSnap = await getDoc(doc(state.db, "config", "main"));
+        if (cfgSnap.exists()) {
+          applyConfigData(cfgSnap.data(), true);
+        }
+
+        const passSnap = await getDocs(collection(state.db, "passages"));
+        const needInitialSeed = passSnap.empty || state.settings.passagesSeedVersion !== SEED_VERSION;
+        if (needInitialSeed && passSnap.empty) {
+          await seedBuiltInPassagesToDb(false, false);
+          const seededSnap = await getDocs(collection(state.db, "passages"));
+          applyPassagesList(seededSnap.docs);
+        } else if (!passSnap.empty) {
+          applyPassagesList(passSnap.docs);
+        }
+
+        const recSnap = await getDocs(collection(state.db, "records"));
+        state.records = recSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+        const sesSnap = await getDocs(collection(state.db, "sessions"));
+        state.sessions = sesSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+        state.lastDbError = "";
+        updateDbBadge(true);
+        renderAll();
+
+        // 2. Real-time subscriptions
+        onSnapshot(doc(state.db, "config", "main"), (snap) => {
+          if (snap.exists()) applyConfigData(snap.data(), false);
+        }, (err) => handleSnapshotError("config", err));
+
+        onSnapshot(collection(state.db, "passages"), (snap) => {
+          applyPassagesList(snap.docs);
+        }, (err) => handleSnapshotError("passages", err));
+
+        onSnapshot(collection(state.db, "records"), (snap) => {
+          state.records = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderLeaderboard();
+          updateCounts();
+        }, (err) => handleSnapshotError("records", err));
+
+        onSnapshot(collection(state.db, "sessions"), (snap) => {
+          state.sessions = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          if (state.supAuthed && state.supTab === "monitor") renderMonitorTable();
+          updateCounts();
+        }, (err) => handleSnapshotError("sessions", err));
+
+        onSnapshot(doc(state.db, "sessions", sessionId), (snap) => {
+          if (!snap.exists()) return;
+          const data = snap.data();
+          if (data.remoteAction && data.remoteActionId && data.remoteActionId !== state.lastRemoteActionId) {
+            state.lastRemoteActionId = data.remoteActionId;
+            handleRemoteCommand(data.remoteAction);
+          }
+        });
+      } catch (err) {
+        const msg = `Firebase 연결 오류 (${err.code || "init"}): ${err.message}`;
+        updateDbBadge(false, msg);
+      }
+    }
+
+    function handleSnapshotError(colName, err) {
+      const msg = `DB 동기화 오류 [${colName}] (${err.code || "error"}): ${err.message}`;
+      updateDbBadge(false, msg);
+    }
+
+    function applyConfigData(data, isInitial) {
+      if (!data || typeof data !== "object") return;
+      state.settings = { ...DEFAULT_SETTINGS, ...state.settings, ...data };
+
+      const seq = Number(state.settings.signalSeq || 0);
+      if (isInitial) {
+        state.lastSignalSeq = seq;
+      } else if (seq > state.lastSignalSeq) {
+        state.lastSignalSeq = seq;
+        if (state.settings.signal === "start" && arena.phase === "waiting") {
+          startCountdown();
+        } else if (state.settings.signal === "stop" && (arena.phase === "running" || arena.phase === "countdown")) {
+          finishArena("forced", "감독관 전체 강제 종료");
+        }
+      }
+
+      ensureValidSelection();
+      syncWaitingPassageIfNeeded();
+      renderAll();
+    }
+
+    function handleRemoteCommand(action) {
+      if (action === "forceFinish" && (arena.phase === "running" || arena.phase === "countdown")) {
+        finishArena("forced", "감독관 원격 강제 종료");
+      } else if (action === "dq" && (arena.phase === "running" || arena.phase === "countdown" || arena.phase === "waiting")) {
+        finishArena("dq", "감독관 원격 실격(DQ) 처리");
+      }
+    }
+
+    async function refreshFromDb() {
+      if (!state.db) {
+        showToast("DB 연결을 초기화하는 중입니다.");
+        return;
+      }
+      try {
+        const [cfgSnap, passSnap, recSnap] = await Promise.all([
+          getDoc(doc(state.db, "config", "main")),
+          getDocs(collection(state.db, "passages")),
+          getDocs(collection(state.db, "records"))
+        ]);
+        if (cfgSnap.exists()) applyConfigData(cfgSnap.data(), true);
+        applyPassagesList(passSnap.docs);
+        state.records = recSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        state.lastDbError = "";
+        updateDbBadge(true);
+        renderAll();
+        showToast(`DB 새로고침 완료 (지문 ${state.passages.length}건 · 기록 ${state.records.length}건)`);
+      } catch (err) {
+        const msg = `DB 새로고침 실패 (${err.code || "error"}): ${err.message}`;
+        updateDbBadge(false, msg);
+        showToast(msg);
+      }
+    }
+
+    /* Main Rendering */
+    function renderAll() {
+      updateCounts();
+      renderDivisionCards();
+      renderPassages();
+      renderSubjectControls();
+      renderLeaderboard();
+      if (state.supAuthed) {
+        renderOfficialPassageSelectors();
+        if (state.supTab === "monitor") renderMonitorTable();
+        else if (state.supTab === "passages") renderSupPassagesTable();
+        else if (state.supTab === "settings") syncSettingsForm();
+      }
+    }
+
+    function getSubjectsList() {
+      const raw = state.settings.subjectsList;
+      if (Array.isArray(raw) && raw.length > 0) return raw.map((s) => String(s).trim()).filter(Boolean);
+      return [...DEFAULT_SETTINGS.subjectsList];
+    }
+
+    function renderSubjectControls() {
+      const list = getSubjectsList();
+      state.selectedSubjects = state.selectedSubjects.filter((s) => list.includes(s));
+
+      const chipsEl = document.getElementById("subjectChips");
+      if (chipsEl) {
+        chipsEl.innerHTML = list.map((subj) => {
+          const active = state.selectedSubjects.includes(subj);
+          return `<button type="button" class="chip ${active ? "active" : ""}" onclick="toggleSubjectChip('${escapeJsAttr(subj)}')">${escapeHtml(subj)}</button>`;
+        }).join("");
+      }
+
+      const courseFilter = document.getElementById("lbCourseFilter");
+      if (courseFilter) {
+        const prevVal = courseFilter.value || "all";
+        const opts = [`<option value="all">과목 전체</option>`];
+        list.forEach((subj) => {
+          opts.push(`<option value="${escapeHtml(subj)}" ${prevVal === subj ? "selected" : ""}>${escapeHtml(subj)}</option>`);
+        });
+        courseFilter.innerHTML = opts.join("");
+      }
+    }
+
+    function updateCounts() {
+      const koCnt = state.passages.filter((p) => p.division === "ko").length;
+      const keCnt = state.passages.filter((p) => p.division === "ke").length;
+
+      const titleStr = String(state.settings.contestTitle || DEFAULT_SETTINGS.contestTitle).trim();
+      const brandTitleEl = document.getElementById("brandTitle");
+      if (brandTitleEl) brandTitleEl.textContent = titleStr;
+      document.title = `${titleStr} — 공식 대회 시스템`;
+
+      const elKo = document.getElementById("divKoCountTag");
+      const elKe = document.getElementById("divKeCountTag");
+      const elSum = document.getElementById("passageCountsSummary");
+      const elNavCnt = document.getElementById("navRankCount");
+      const elMode = document.getElementById("startModeMeta");
+      const elLimit = document.getElementById("timeLimitMeta");
+      const elStartBtn = document.getElementById("btnStartContest");
+      const elRuleText = document.getElementById("preCheckRuleText");
+
+      if (elKo) elKo.textContent = `${koCnt}건`;
+      if (elKe) elKe.textContent = `${keCnt}건`;
+      if (elSum) elSum.textContent = `한글부 ${koCnt}건 · 한영부 ${keCnt}건`;
+      if (elNavCnt) elNavCnt.textContent = String(state.records.length);
+      if (elMode) {
+        elMode.textContent = state.settings.startMode === "sync"
+          ? "운영 모드: 감독관 일제 시작 (sync)"
+          : "운영 모드: 자유 시작 (free)";
+      }
+      if (elLimit) {
+        const limitSec = getTimeLimitSec();
+        const limitText = limitSec === 0 ? "제한 시간: 무제한" : `제한 ${limitSec}초`;
+        const minAcc = Number(state.settings.minAccuracy ?? 95);
+        elLimit.textContent = minAcc > 0
+          ? `${limitText} · 정확도 ${minAcc}% 기준`
+          : limitText;
+      }
+      if (elRuleText) {
+        const rules = [];
+        if (state.settings.antiCheatPaste !== false) rules.push("붙여넣기/매크로 DQ");
+        if (state.settings.antiCheatTabSwitch !== false) rules.push("창·탭 이탈 DQ");
+        if (state.settings.antiCheatCaretLock !== false) rules.push("커서 이동 차단");
+        elRuleText.textContent = rules.length > 0
+          ? `아무 키나 누르면 잠금 상태가 실시간 표시됩니다. 적용 규정: ${rules.join(" · ")}.`
+          : "아무 키나 누르면 잠금 상태가 실시간 표시됩니다.";
+      }
+      if (elStartBtn) {
+        elStartBtn.textContent = state.settings.startMode === "sync" ? "대회 대기실 입장" : "대회 시작";
+      }
+
+      const dp = document.getElementById("diagCountPassages");
+      const dr = document.getElementById("diagCountRecords");
+      const ds = document.getElementById("diagCountSessions");
+      if (dp) dp.textContent = `${state.passages.length}건 (한글 ${koCnt} · 한영 ${keCnt})`;
+      if (dr) dr.textContent = `${state.records.length}건`;
+      if (ds) ds.textContent = `${state.sessions.length}건`;
+
+      const btnFree = document.getElementById("btnModeFree");
+      const btnSync = document.getElementById("btnModeSync");
+      if (btnFree && btnSync) {
+        btnFree.className = state.settings.startMode === "free" ? "btn btn-xs btn-primary" : "btn btn-xs";
+        btnSync.className = state.settings.startMode === "sync" ? "btn btn-xs btn-primary" : "btn btn-xs";
+      }
+    }
+
+    function renderDivisionCards() {
+      const lockDiv = state.settings.lockedDivision || "free";
+      const isLocked = lockDiv === "ko" || lockDiv === "ke";
+      const btnKo = document.getElementById("divBtnKo");
+      const btnKe = document.getElementById("divBtnKe");
+      const titleEl = document.getElementById("divisionSectionTitle");
+      const lockBadge = document.getElementById("divisionLockBadge");
+
+      if (titleEl) titleEl.textContent = isLocked ? "출제 부문 (감독관 지정 고정)" : "부문 선택";
+      if (lockBadge) lockBadge.classList.toggle("hidden", !isLocked);
+
+      btnKo.classList.toggle("active", state.selectedDivision === "ko");
+      btnKe.classList.toggle("active", state.selectedDivision === "ke");
+
+      const koDisabled = isLocked && lockDiv !== "ko";
+      const keDisabled = isLocked && lockDiv !== "ke";
+      btnKo.disabled = koDisabled;
+      btnKe.disabled = keDisabled;
+      btnKo.classList.toggle("locked-disabled", koDisabled);
+      btnKe.classList.toggle("locked-disabled", keDisabled);
+    }
+
+    function renderPassages() {
+      const grid = document.getElementById("passageGrid");
+      const titleEl = document.getElementById("passageSectionTitle");
+      const lockBadge = document.getElementById("passageLockBadge");
+      const locked = getValidLockedPassage(state.selectedDivision);
+
+      if (locked) {
+        if (titleEl) titleEl.textContent = "출제 지문 (감독관 지정 고정)";
+        if (lockBadge) lockBadge.classList.remove("hidden");
+        grid.innerHTML = `
+          <div class="passage-card locked">
+            <div class="passage-card-meta">
+              <span class="tag tag-ok">공식 출제 지정 지문</span>
+              <span class="mono tabular">${locked.sentences.length}문장</span>
+            </div>
+            <div class="passage-card-title">${escapeHtml(locked.title)}</div>
+            <div class="passage-card-preview">${escapeHtml(locked.sentences[0] || "")}</div>
+          </div>
+        `;
+        return;
+      }
+
+      if (titleEl) titleEl.textContent = "출제 지문 선택";
+      if (lockBadge) lockBadge.classList.add("hidden");
+
+      const list = state.passages.filter((p) => p.division === state.selectedDivision);
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="meta-text" style="padding:14px 4px;">등록된 지문이 없습니다. 우측 상단 DB 새로고침을 누르거나 감독관 관리에서 지문을 추가해 주십시오.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map((p) => {
+        const active = p.id === state.selectedPassageId;
+        return `
+          <button type="button" class="passage-card ${active ? "active" : ""}" onclick="selectPassage('${escapeJsAttr(p.id)}')">
+            <div class="passage-card-meta">
+              <span class="tag">${p.division === "ke" ? "한영부" : "한글부"}</span>
+              <span class="mono tabular">${p.sentences.length}문장</span>
+            </div>
+            <div class="passage-card-title">${escapeHtml(p.title)}</div>
+            <div class="passage-card-preview">${escapeHtml(p.sentences[0] || "")}</div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function showOnlyView(viewId) {
+      ["viewRegister", "viewWaiting", "viewArena", "viewResult", "viewLeaderboard"].forEach((id) => {
+        document.getElementById(id).classList.toggle("hidden", id !== viewId);
+      });
+    }
+
+    function switchMainTab(tab) {
+      if (arena.phase === "running" || arena.phase === "countdown") {
+        showToast("경기가 진행 중입니다. 먼저 경기를 종료해 주십시오.");
+        return;
+      }
+      if (arena.phase === "waiting") {
+        cancelWaiting();
+      }
+      state.mainTab = tab;
+      document.getElementById("navRegister").classList.toggle("active", tab === "register");
+      document.getElementById("navLeaderboard").classList.toggle("active", tab === "leaderboard");
+      showOnlyView(tab === "leaderboard" ? "viewLeaderboard" : "viewRegister");
+      if (tab === "leaderboard") renderLeaderboard();
+    }
+
+    function selectDivision(div) {
+      const lockDiv = state.settings.lockedDivision || "free";
+      if ((lockDiv === "ko" || lockDiv === "ke") && div !== lockDiv) {
+        showToast(`감독관이 ${lockDiv === "ke" ? "한영부" : "한글부"}로 출제 부문을 고정했습니다.`);
+        return;
+      }
+      state.selectedDivision = div === "ke" ? "ke" : "ko";
+      ensureValidSelection();
+      renderDivisionCards();
+      renderPassages();
+    }
+
+    function selectPassage(id) {
+      if (getValidLockedPassage(state.selectedDivision)) {
+        showToast("감독관이 공식 출제 지문을 지정했습니다.");
+        return;
+      }
+      state.selectedPassageId = id;
+      renderPassages();
+    }
+
+    function toggleSubjectChip(subj) {
+      const idx = state.selectedSubjects.indexOf(subj);
+      if (idx >= 0) state.selectedSubjects.splice(idx, 1);
+      else state.selectedSubjects.push(subj);
+      document.querySelectorAll("#subjectChips .chip").forEach((btn) => {
+        btn.classList.toggle("active", state.selectedSubjects.includes(btn.textContent.trim()));
+      });
+    }
+
+    function updateLockCheck(e) {
+      if (!e || typeof e.getModifierState !== "function") return;
+      const caps = e.getModifierState("CapsLock");
+      const num = e.getModifierState("NumLock");
+
+      const capsBox = document.getElementById("capsBox");
+      const capsDot = document.getElementById("capsDot");
+      const capsText = document.getElementById("capsText");
+      if (capsBox && capsDot && capsText) {
+        capsBox.className = caps ? "kbd-item warn" : "kbd-item ok";
+        capsDot.className = caps ? "dot dot-warn" : "dot dot-ok";
+        capsText.textContent = caps ? "ON (주의)" : "OFF (정상)";
+      }
+
+      const numBox = document.getElementById("numBox");
+      const numDot = document.getElementById("numDot");
+      const numText = document.getElementById("numText");
+      if (numBox && numDot && numText) {
+        numBox.className = num ? "kbd-item ok" : "kbd-item";
+        numDot.className = num ? "dot dot-ok" : "dot dot-muted";
+        numText.textContent = num ? "ON" : "OFF";
+      }
+    }
+
+    /* Registration & Arena Flow */
+    function handleStartRequest() {
+      const name = document.getElementById("inputName").value.trim();
+      const cls = document.getElementById("inputClass").value.trim();
+      const errEl = document.getElementById("regError");
+
+      if (!name) {
+        errEl.textContent = "참가자 이름을 입력해 주십시오.";
+        document.getElementById("inputName").focus();
+        return;
+      }
+
+      ensureValidSelection();
+      const passage = state.passages.find((p) => p.id === state.selectedPassageId);
+      if (!passage) {
+        errEl.textContent = "선택 가능한 출제 지문이 없습니다. DB 새로고침을 눌러 주십시오.";
+        return;
+      }
+
+      errEl.textContent = "";
+      arena.name = name;
+      arena.className = cls;
+      arena.subjects = [...state.selectedSubjects];
+      arena.division = state.selectedDivision;
+      arena.passage = passage;
+      arena.sentenceIdx = 0;
+      arena.completedInputs = [];
+      arena.isComposing = false;
+      arena.prevInputLen = 0;
+      arena.accumulatedTypingMs = 0;
+      arena.sentenceStartTs = null;
+      arena.remainingSec = getTimeLimitSec();
+      arena.elapsedDisplaySec = 0;
+
+      if (state.settings.startMode === "sync") {
+        arena.phase = "waiting";
+        document.getElementById("waitParticipant").textContent = formatParticipantLabel(arena.name, arena.className, arena.subjects);
+        document.getElementById("waitDivision").textContent = arena.division === "ke" ? "한영부" : "한글부";
+        document.getElementById("waitPassage").textContent = arena.passage.title;
+        showOnlyView("viewWaiting");
+        syncSessionToDb("waiting");
+      } else {
+        startCountdown();
+      }
+    }
+
+    function cancelWaiting() {
+      arena.phase = "idle";
+      arena.isRematch = false;
+      showOnlyView("viewRegister");
+      syncSessionToDb("idle");
+    }
+
+    function startCountdown() {
+      clearInterval(arena.countdownId);
+      clearInterval(arena.timerId);
+
+      const sec = Math.max(0, Number(state.settings.countdownSec ?? 3));
+      if (sec === 0) {
+        startArena();
+        return;
+      }
+
+      arena.phase = "countdown";
+      const overlay = document.getElementById("countdownOverlay");
+      const numEl = document.getElementById("countdownNum");
+      let left = sec;
+      numEl.textContent = String(left);
+      overlay.classList.remove("hidden");
+      syncSessionToDb("countdown");
+
+      arena.countdownId = setInterval(() => {
+        left -= 1;
+        if (left <= 0) {
+          clearInterval(arena.countdownId);
+          overlay.classList.add("hidden");
+          startArena();
+        } else {
+          numEl.textContent = String(left);
+        }
+      }, 1000);
+    }
+
+    function startArena() {
+      clearInterval(arena.timerId);
+      arena.phase = "running";
+      arena.sentenceIdx = 0;
+      arena.completedInputs = [];
+      arena.isComposing = false;
+      arena.resettingInput = false;
+      arena.lastAutoAdvanceMs = 0;
+      arena.prevInputLen = 0;
+      arena.startTimeMs = performance.now();
+      arena.accumulatedTypingMs = 0;
+      arena.sentenceStartTs = null;
+      arena.remainingSec = getTimeLimitSec();
+      arena.elapsedDisplaySec = 0;
+
+      document.getElementById("arenaParticipant").textContent = formatParticipantLabel(arena.name, arena.className, arena.subjects);
+      document.getElementById("arenaDivisionTag").textContent = arena.division === "ke" ? "한영부" : "한글부";
+      document.getElementById("arenaPassageTitle").textContent = arena.passage.title;
+
+      showOnlyView("viewArena");
+      renderArenaSentence("");
+      updateArenaTimerUI();
+      updateArenaMetrics("");
+      syncSessionToDb("running");
+
+      const input = document.getElementById("arenaInput");
+      input.value = "";
+      setTimeout(() => input.focus(), 30);
+
+      arena.timerId = setInterval(() => {
+        if (arena.phase !== "running") return;
+        const limitSec = getTimeLimitSec();
+        const elapsed = Math.floor((performance.now() - arena.startTimeMs) / 1000);
+        arena.elapsedDisplaySec = elapsed;
+        if (limitSec > 0) {
+          arena.remainingSec = Math.max(0, limitSec - elapsed);
+        }
+        updateArenaTimerUI();
+        updateArenaMetrics(input.value);
+
+        if (Date.now() - arena.lastSessionSyncMs >= 2000) {
+          syncSessionToDb("running");
+        }
+        if (limitSec > 0 && arena.remainingSec <= 0) {
+          finishArena("timeout", "제한 시간 종료");
+        }
+      }, 200);
+    }
+
+    function renderArenaSentence(typed = "") {
+      const sentences = arena.passage ? arena.passage.sentences : [];
+      const target = sentences[arena.sentenceIdx] || "";
+      const curEl = document.getElementById("arenaCurrentSentence");
+      const nextEl = document.getElementById("arenaNextSentence");
+      const counterEl = document.getElementById("arenaSentenceCounter");
+
+      if (counterEl) {
+        counterEl.textContent = `${Math.min(arena.sentenceIdx + 1, sentences.length)} / ${sentences.length}`;
+      }
+
+      if (curEl) {
+        let html = "";
+        for (let i = 0; i < target.length; i++) {
+          const tChar = target[i];
+          const uChar = typed[i];
+          if (uChar === undefined) {
+            html += `<span class="ch-rest">${escapeHtml(tChar)}</span>`;
+          } else if (uChar === tChar) {
+            html += `<span class="ch-ok">${escapeHtml(tChar)}</span>`;
+          } else if (i === typed.length - 1 && arena.isComposing && isHangulPrefixMatch(tChar, uChar)) {
+            html += `<span class="ch-comp">${escapeHtml(tChar)}</span>`;
+          } else {
+            html += `<span class="ch-err">${escapeHtml(tChar)}</span>`;
+          }
+        }
+        curEl.innerHTML = html;
+      }
+
+      if (nextEl) {
+        const next = sentences[arena.sentenceIdx + 1];
+        nextEl.textContent = next ? next : "마지막 문장입니다.";
+      }
+    }
+
+    function calcArenaStats(currentInputVal = "", isFinal = false) {
+      const sentences = arena.passage ? arena.passage.sentences : [];
+      let totalTargetChars = 0;
+      for (let i = 0; i < sentences.length; i++) {
+        totalTargetChars += sentences[i].length;
+      }
+
+      let evaluatedChars = 0;
+      let correctChars = 0;
+      let correctStrokes = 0;
+      let progressedChars = 0;
+
+      for (let i = 0; i < arena.completedInputs.length; i++) {
+        const target = sentences[i] || "";
+        const typed = arena.completedInputs[i] || "";
+        const evalLen = Math.max(target.length, typed.length);
+        evaluatedChars += evalLen;
+        progressedChars += target.length;
+        for (let j = 0; j < target.length; j++) {
+          if (typed[j] === target[j]) {
+            correctChars++;
+            correctStrokes += countKeystrokes(target[j]);
+          }
+        }
+      }
+
+      if (arena.sentenceIdx < sentences.length && currentInputVal.length > 0) {
+        const target = sentences[arena.sentenceIdx] || "";
+        const evalLen = isFinal
+          ? currentInputVal.length
+          : (arena.isComposing ? Math.max(0, currentInputVal.length - 1) : currentInputVal.length);
+        evaluatedChars += evalLen;
+        progressedChars += Math.min(target.length, currentInputVal.length);
+        for (let j = 0; j < evalLen; j++) {
+          if (j < target.length && currentInputVal[j] === target[j]) {
+            correctChars++;
+            correctStrokes += countKeystrokes(target[j]);
+          }
+        }
+      }
+
+      const acc = evaluatedChars === 0
+        ? 100.0
+        : Number(((correctChars / evaluatedChars) * 100).toFixed(1));
+      const elapsedSec = arena.startTimeMs > 0
+        ? Math.max((performance.now() - arena.startTimeMs) / 1000, 0.5)
+        : 0;
+      const activeTypingMs = arena.accumulatedTypingMs + (
+        arena.sentenceStartTs !== null ? Math.max(0, performance.now() - arena.sentenceStartTs) : 0
+      );
+      const activeTypingSec = activeTypingMs > 0 ? Math.max(activeTypingMs / 1000, 0.5) : 0;
+      const cpm = activeTypingSec > 0 ? Math.round((correctStrokes / activeTypingSec) * 60) : 0;
+      const progress = totalTargetChars > 0
+        ? Math.min(100, Math.round((progressedChars / totalTargetChars) * 100))
+        : 0;
+
+      return {
+        cpm,
+        acc,
+        elapsedSec: Number(elapsedSec.toFixed(1)),
+        activeTypingSec: Number(activeTypingSec.toFixed(1)),
+        progress
+      };
+    }
+
+    function updateCpmHoldBadge() {
+      const badge = document.getElementById("cpmHoldBadge");
+      if (!badge) return;
+      const isHolding = arena.phase === "running" && arena.sentenceStartTs === null && arena.sentenceIdx > 0;
+      badge.classList.toggle("hidden", !isHolding);
+    }
+
+    function markSentenceTypingStarted() {
+      if (arena.phase === "running" && arena.sentenceStartTs === null) {
+        arena.sentenceStartTs = performance.now();
+        updateCpmHoldBadge();
+      }
+    }
+
+    function updateArenaMetrics(currentInputVal = "") {
+      const stats = calcArenaStats(currentInputVal, false);
+      const minAcc = Number(state.settings.minAccuracy ?? 95);
+      const cpmEl = document.getElementById("metricCpm");
+      const accEl = document.getElementById("metricAcc");
+      const progEl = document.getElementById("metricProg");
+      const barEl = document.getElementById("arenaProgressBar");
+
+      if (cpmEl) cpmEl.textContent = String(stats.cpm);
+      if (accEl) {
+        accEl.textContent = `${stats.acc.toFixed(1)}%`;
+        accEl.style.color = stats.acc >= minAcc ? "var(--status-ok)" : "var(--status-dq)";
+      }
+      if (progEl) progEl.textContent = `${stats.progress}%`;
+      if (barEl) barEl.style.width = `${stats.progress}%`;
+      updateCpmHoldBadge();
+    }
+
+    function isHangulChar(ch) {
+      if (!ch) return false;
+      const code = ch.charCodeAt(0);
+      return (code >= 0x1100 && code <= 0x11FF) ||
+             (code >= 0x3130 && code <= 0x318F) ||
+             (code >= 0xAC00 && code <= 0xD7A3);
+    }
+
+    function shouldAutoAdvanceSentence(target, val, isComposing) {
+      if (!target || !val) return false;
+      // 조합 중이 아닐 때는 오타 여부와 무관하게 글자 수가 목표 길이에 도달하면 즉시 자동 전환
+      if (!isComposing) {
+        return val.length >= target.length;
+      }
+      // 조합 중이라도 목표 길이를 초과하면 즉시 자동 전환
+      if (val.length > target.length) {
+        return true;
+      }
+      // 조합 중이고 길이가 정확히 같을 때: 마지막 글자가 한글 자모/음절이 아닌 문자(마침표, 영문, 숫자, 기호, 공백 등)면 즉시 전환
+      if (val.length === target.length) {
+        const lastChar = val[val.length - 1];
+        if (!isHangulChar(lastChar)) return true;
+      }
+      return false;
+    }
+
+    function commitArenaSentence(isAuto = false) {
+      if (arena.phase !== "running" || !arena.passage) return;
+      const inputEl = document.getElementById("arenaInput");
+      const val = inputEl ? inputEl.value : "";
+      const target = arena.passage.sentences[arena.sentenceIdx] || "";
+
+      if (!isAuto && (val.trim().length === 0 || val.length < Math.max(1, Math.floor(target.length * 0.7)))) {
+        showToast("현재 문장을 끝까지 입력한 뒤 Enter를 눌러 주십시오.");
+        return;
+      }
+
+      // 현재 문장의 실입력 시간을 누적하고, 다음 문장 첫 글자 입력 전까지 타수 측정 일시정지
+      if (arena.sentenceStartTs !== null) {
+        arena.accumulatedTypingMs += Math.max(0, performance.now() - arena.sentenceStartTs);
+        arena.sentenceStartTs = null;
+      }
+
+      if (isAuto) {
+        arena.lastAutoAdvanceMs = performance.now();
+      }
+
+      arena.completedInputs[arena.sentenceIdx] = val;
+      arena.sentenceIdx += 1;
+
+      if (arena.sentenceIdx >= arena.passage.sentences.length) {
+        finishArena("completed", "지문 전체 완주 완료");
+        return;
+      }
+
+      if (inputEl) {
+        const wasComposing = arena.isComposing;
+        inputEl.value = "";
+        arena.prevInputLen = 0;
+        if (wasComposing) {
+          arena.resettingInput = true;
+          arena.isComposing = false;
+          inputEl.blur();
+          setTimeout(() => {
+            arena.resettingInput = false;
+            if (arena.phase === "running") {
+              inputEl.value = "";
+              arena.prevInputLen = 0;
+              renderArenaSentence("");
+              updateArenaMetrics("");
+              inputEl.focus();
+            }
+          }, 0);
+        }
+      }
+
+      renderArenaSentence("");
+      updateArenaMetrics("");
+      syncSessionToDb("running");
+    }
+
+    function updateArenaTimerUI() {
+      const limitSec = getTimeLimitSec();
+      const labelEl = document.getElementById("metricTimerLabel");
+      const el = document.getElementById("metricTimer");
+      if (limitSec === 0) {
+        if (labelEl) labelEl.textContent = "경과 시간 (무제한)";
+        el.innerHTML = `${formatMmSs(arena.elapsedDisplaySec)} <span style="font-size:12px;font-weight:700;color:var(--ink-muted);">∞ 무제한</span>`;
+        el.style.color = "var(--ink)";
+      } else {
+        if (labelEl) labelEl.textContent = "남은 시간";
+        el.textContent = formatMmSs(arena.remainingSec);
+        el.style.color = arena.remainingSec <= 20 ? "var(--status-dq)" : "var(--ink)";
+      }
+    }
+
+    function moveCaretToEnd(input) {
+      try {
+        const len = input.value.length;
+        input.setSelectionRange(len, len);
+      } catch (e) {}
+    }
+
+    let arenaListenersBound = false;
+    function setupArenaInputListeners() {
+      if (arenaListenersBound) return;
+      const arenaInputEl = document.getElementById("arenaInput");
+      if (!arenaInputEl) return;
+      arenaListenersBound = true;
+
+      // Block paste, drop, copy, cut, context menu
+      ["paste", "drop", "copy", "cut", "contextmenu"].forEach((evt) => {
+        arenaInputEl.addEventListener(evt, (e) => {
+          if (state.settings.antiCheatPaste === false) return;
+          e.preventDefault();
+          if (arena.phase === "running" && (evt === "paste" || evt === "drop")) {
+            finishArena("dq", "붙여넣기/드롭 부정행위 감지");
+          }
+        });
+      });
+
+      // Block arrow keys, Home, End (including during IME composition) & handle Enter
+      arenaInputEl.addEventListener("keydown", (e) => {
+        if (arena.phase !== "running" || arena.resettingInput) return;
+        const blockedKeys = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"]);
+        if (state.settings.antiCheatCaretLock !== false && (blockedKeys.has(e.key) || blockedKeys.has(e.code))) {
+          e.preventDefault();
+          moveCaretToEnd(arenaInputEl);
+          return;
+        }
+        if (state.settings.antiCheatPaste !== false && (e.ctrlKey || e.metaKey) && ["v", "V", "c", "C", "x", "X", "a", "A"].includes(e.key)) {
+          e.preventDefault();
+          if (e.key === "v" || e.key === "V") {
+            finishArena("dq", "붙여넣기 단축키(Ctrl+V) 감지");
+          }
+          return;
+        }
+        if (e.key === "Enter") {
+          e.preventDefault();
+          // 자동 전환 직후 600ms 이내에 습관적으로 누른 Enter는 경고 없이 무시
+          if (arenaInputEl.value.trim().length === 0 && performance.now() - arena.lastAutoAdvanceMs < 600) {
+            return;
+          }
+          if (arena.isComposing || e.keyCode === 229) {
+            setTimeout(() => commitArenaSentence(false), 0);
+          } else {
+            commitArenaSentence(false);
+          }
+          return;
+        }
+        // 자동 전환 직후 600ms 이내에 습관적으로 누른 Space는 다음 문장에 입력되지 않도록 무시
+        if (e.key === " " || e.code === "Space") {
+          if (arenaInputEl.value.length === 0 && performance.now() - arena.lastAutoAdvanceMs < 600) {
+            e.preventDefault();
+            return;
+          }
+          // 한글 조합 중 목표 글자 수에 도달한 상태에서 Space를 누르면 즉시 다음 문장으로 전환
+          const target = arena.passage ? arena.passage.sentences[arena.sentenceIdx] : "";
+          if (arena.isComposing && target && arenaInputEl.value.length >= target.length) {
+            e.preventDefault();
+            commitArenaSentence(true);
+            return;
+          }
+        }
+        // 다음 문장 대기 상태에서 첫 문자 키를 누르는 순간 타수 측정 재개
+        if (arena.sentenceStartTs === null && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          if (e.key.length === 1 || e.key === "Process" || e.keyCode === 229) {
+            markSentenceTypingStarted();
+          }
+        }
+      });
+
+      // Prevent moving cursor backward with mouse click/selection
+      ["mousedown", "mouseup", "click", "select"].forEach((evt) => {
+        arenaInputEl.addEventListener(evt, () => {
+          if (arena.phase !== "running" || state.settings.antiCheatCaretLock === false) return;
+          requestAnimationFrame(() => moveCaretToEnd(arenaInputEl));
+        });
+      });
+
+      arenaInputEl.addEventListener("compositionstart", () => {
+        if (arena.resettingInput) return;
+        arena.isComposing = true;
+        markSentenceTypingStarted();
+      });
+
+      arenaInputEl.addEventListener("compositionupdate", () => {
+        if (arena.phase !== "running" || arena.resettingInput) return;
+        renderArenaSentence(arenaInputEl.value);
+        updateArenaMetrics(arenaInputEl.value);
+      });
+
+      arenaInputEl.addEventListener("compositionend", () => {
+        arena.isComposing = false;
+        if (arena.resettingInput || arena.phase !== "running") return;
+        const val = arenaInputEl.value;
+        arena.prevInputLen = val.length;
+        renderArenaSentence(val);
+        updateArenaMetrics(val);
+
+        const target = arena.passage ? arena.passage.sentences[arena.sentenceIdx] : "";
+        if (shouldAutoAdvanceSentence(target, val, false)) {
+          commitArenaSentence(true);
+        }
+      });
+
+      arenaInputEl.addEventListener("input", () => {
+        if (arena.phase !== "running" || arena.resettingInput) return;
+        const val = arenaInputEl.value;
+        if (val.length > 0) {
+          markSentenceTypingStarted();
+        }
+        if (state.settings.antiCheatPaste !== false && !arena.isComposing && val.length - arena.prevInputLen >= 5) {
+          finishArena("dq", "비정상 대량 입력(매크로/붙여넣기) 감지");
+          return;
+        }
+        arena.prevInputLen = val.length;
+        renderArenaSentence(val);
+        updateArenaMetrics(val);
+
+        const target = arena.passage ? arena.passage.sentences[arena.sentenceIdx] : "";
+        if (shouldAutoAdvanceSentence(target, val, arena.isComposing)) {
+          commitArenaSentence(true);
+        }
+      });
+
+      // Tab / Window switch anti-cheat detection
+      document.addEventListener("visibilitychange", () => {
+        if (state.settings.antiCheatTabSwitch !== false && document.hidden && arena.phase === "running") {
+          finishArena("dq", "경기 중 창/탭 이탈 감지");
+        }
+      });
+    }
+
+    async function syncSessionToDb(status) {
+      if (!state.db) return;
+      arena.lastSessionSyncMs = Date.now();
+      const inputEl = document.getElementById("arenaInput");
+      const stats = arena.phase === "running"
+        ? calcArenaStats(inputEl ? inputEl.value : "", false)
+        : { cpm: 0, acc: 100, progress: 0 };
+
+      try {
+        const elapsedSec = arena.phase === "running"
+          ? Math.floor((performance.now() - arena.startTimeMs) / 1000)
+          : (arena.elapsedDisplaySec || 0);
+        await setDoc(doc(state.db, "sessions", sessionId), {
+          sessionId,
+          name: arena.name || "-",
+          className: arena.className || "",
+          subjects: arena.subjects || [],
+          division: arena.division || state.selectedDivision,
+          passageTitle: arena.passage ? arena.passage.title : "-",
+          status,
+          cpm: stats.cpm,
+          acc: stats.acc,
+          progress: stats.progress,
+          elapsedSec,
+          timeLimitSec: getTimeLimitSec(),
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (e) {}
+    }
+
+    async function finishArena(endReason, reasonLabel) {
+      if (arena.phase === "idle" || arena.phase === "finished") return;
+      clearInterval(arena.timerId);
+      clearInterval(arena.countdownId);
+      document.getElementById("countdownOverlay").classList.add("hidden");
+
+      const inputEl = document.getElementById("arenaInput");
+      const curVal = inputEl ? inputEl.value : "";
+      const stats = calcArenaStats(curVal, true);
+      const limitSec = getTimeLimitSec();
+      if (endReason === "timeout" && limitSec > 0) {
+        stats.elapsedSec = limitSec;
+      }
+
+      const isDq = endReason === "dq";
+      arena.phase = "finished";
+
+      const record = {
+        id: `rec-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        sessionId,
+        name: arena.name,
+        className: arena.className,
+        subjects: arena.subjects,
+        division: arena.division,
+        passageId: arena.passage ? arena.passage.id : "",
+        passageTitle: arena.passage ? arena.passage.title : "-",
+        cpm: isDq ? 0 : stats.cpm,
+        acc: isDq ? 0 : stats.acc,
+        elapsedSec: stats.elapsedSec,
+        timeLimitSec: limitSec,
+        status: isDq ? "dq" : "ok",
+        note: arena.isRematch ? `재경기 · ${reasonLabel}` : reasonLabel,
+        isRematch: Boolean(arena.isRematch),
+        createdAt: Date.now()
+      };
+
+      const statusTag = document.getElementById("resStatusTag");
+      const heading = document.getElementById("resHeading");
+      const subtext = document.getElementById("resSubtext");
+      const saveStatus = document.getElementById("resSaveStatus");
+
+      if (isDq) {
+        statusTag.className = "tag tag-dq";
+        statusTag.textContent = "DISQUALIFIED (DQ)";
+        heading.textContent = "실격 처리되었습니다";
+        subtext.textContent = `사유: ${reasonLabel}`;
+      } else {
+        statusTag.className = "tag tag-ok";
+        statusTag.textContent = "OFFICIAL SAVED";
+        heading.textContent = "측정 완료";
+        subtext.textContent = reasonLabel;
+      }
+
+      document.getElementById("resName").textContent = formatParticipantLabel(record.name, record.className, record.subjects);
+      document.getElementById("resMeta").textContent = `${record.division === "ke" ? "한영부" : "한글부"} · ${record.passageTitle}`;
+      document.getElementById("resCpm").textContent = `${record.cpm} 타/분`;
+      document.getElementById("resAcc").textContent = `${record.acc.toFixed(1)}%`;
+      document.getElementById("resElapsed").textContent = `${record.elapsedSec.toFixed(1)}초`;
+      saveStatus.textContent = "Firebase DB 저장 중...";
+      saveStatus.style.color = "var(--ink-muted)";
+
+      showOnlyView("viewResult");
+      syncSessionToDb(isDq ? "dq" : "finished");
+
+      if (state.db) {
+        try {
+          await setDoc(doc(state.db, "records", record.id), record);
+          saveStatus.textContent = "Firebase DB 공식 저장 완료";
+          saveStatus.style.color = "var(--status-ok)";
+        } catch (err) {
+          saveStatus.textContent = `DB 저장 실패 (${err.code || "error"}): ${err.message}`;
+          saveStatus.style.color = "var(--status-dq)";
+          state.records.push(record);
+          renderLeaderboard();
+        }
+      } else {
+        state.records.push(record);
+        saveStatus.textContent = "오프라인 임시 저장";
+        saveStatus.style.color = "var(--status-warn)";
+        renderLeaderboard();
+      }
+    }
+
+    function confirmAbortArena() {
+      openConfirm("경기 중단", "현재 진행 중인 경기를 중단하고 접수 화면으로 돌아가시겠습니까? 진행 기록은 저장되지 않습니다.", () => {
+        clearInterval(arena.timerId);
+        clearInterval(arena.countdownId);
+        arena.phase = "idle";
+        arena.isRematch = false;
+        showOnlyView("viewRegister");
+        syncSessionToDb("idle");
+      });
+    }
+
+    function resetForNextParticipant() {
+      arena.phase = "idle";
+      arena.isRematch = false;
+      document.getElementById("inputName").value = "";
+      document.getElementById("inputClass").value = "";
+      state.selectedSubjects = [];
+      document.querySelectorAll("#subjectChips .chip").forEach((btn) => btn.classList.remove("active"));
+      switchMainTab("register");
+      document.getElementById("inputName").focus();
+    }
+
+    /* Leaderboard & CSV */
+    function setLeaderboardFilter(filter) {
+      state.lbFilter = filter;
+      document.getElementById("lbFilterAll").className = filter === "all" ? "btn btn-sm btn-primary" : "btn btn-sm";
+      document.getElementById("lbFilterKo").className = filter === "ko" ? "btn btn-sm btn-primary" : "btn btn-sm";
+      document.getElementById("lbFilterKe").className = filter === "ke" ? "btn btn-sm btn-primary" : "btn btn-sm";
+      renderLeaderboard();
+    }
+
+    function getFilteredSortedRecords() {
+      const search = (document.getElementById("lbSearchInput")?.value || "").trim().toLowerCase();
+      const course = document.getElementById("lbCourseFilter")?.value || "all";
+
+      const filtered = state.records.filter((r) => {
+        if (state.lbFilter !== "all" && normalizeDivision(r.division) !== state.lbFilter) return false;
+        if (course !== "all" && !(Array.isArray(r.subjects) && r.subjects.includes(course))) return false;
+        if (search && !String(r.name || "").toLowerCase().includes(search)) return false;
+        return true;
+      });
+
+      const valid = filtered
+        .filter((r) => r.status !== "dq")
+        .sort((a, b) => (b.cpm || 0) - (a.cpm || 0) || (b.acc || 0) - (a.acc || 0) || (a.elapsedSec || 0) - (b.elapsedSec || 0));
+      const dq = filtered
+        .filter((r) => r.status === "dq")
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      return { valid, dq, all: [...valid, ...dq] };
+    }
+
+    function renderLeaderboard() {
+      const tbody = document.getElementById("leaderboardTbody");
+      const countTag = document.getElementById("lbCountTag");
+      if (!tbody) return;
+
+      const { valid, dq, all } = getFilteredSortedRecords();
+      if (countTag) countTag.textContent = `총 ${all.length}건`;
+
+      if (all.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--ink-muted);padding:26px;">표시할 공식 기록이 없습니다.</td></tr>`;
+        return;
+      }
+
+      const tieMap = {};
+      valid.forEach((r) => {
+        const key = `${normalizeDivision(r.division)}_${r.cpm}_${Number(r.acc || 0).toFixed(1)}`;
+        tieMap[key] = (tieMap[key] || 0) + 1;
+      });
+
+      const rows = [];
+      const minAcc = Number(state.settings.minAccuracy ?? 95);
+      valid.forEach((r, idx) => {
+        const div = normalizeDivision(r.division);
+        const key = `${div}_${r.cpm}_${Number(r.acc || 0).toFixed(1)}`;
+        const isTied = tieMap[key] > 1;
+        const subInfo = [div === "ke" ? "한영부" : "한글부", r.className, ...(Array.isArray(r.subjects) ? r.subjects : [])].filter(Boolean).join(" · ");
+        rows.push(`
+          <tr>
+            <td class="mono" style="font-weight:800;">${idx + 1}위</td>
+            <td style="font-weight:700;">${escapeHtml(r.name)}</td>
+            <td class="meta-text">${escapeHtml(subInfo)}</td>
+            <td class="meta-text">${escapeHtml(r.passageTitle || "-")}</td>
+            <td class="mono" style="text-align:right;font-weight:800;">${r.cpm || 0}</td>
+            <td class="mono" style="text-align:right;font-weight:700;color:${(r.acc || 0) >= minAcc ? "var(--status-ok)" : "var(--status-dq)"};">${Number(r.acc || 0).toFixed(1)}%</td>
+            <td>
+              <span class="tag tag-ok">${escapeHtml(r.note || "정상 완료")}</span>
+              ${isTied ? `<button type="button" class="btn btn-xs" style="margin-left:4px;" onclick="setupRematch('${escapeJsAttr(r.name)}','${escapeJsAttr(r.className || "")}','${div}')">동점 재경기</button>` : ""}
+            </td>
+          </tr>
+        `);
+      });
+
+      dq.forEach((r) => {
+        const div = normalizeDivision(r.division);
+        const subInfo = [div === "ke" ? "한영부" : "한글부", r.className, ...(Array.isArray(r.subjects) ? r.subjects : [])].filter(Boolean).join(" · ");
+        rows.push(`
+          <tr style="opacity:0.75;">
+            <td class="mono" style="color:var(--status-dq);font-weight:700;">DQ</td>
+            <td style="font-weight:700;">${escapeHtml(r.name)}</td>
+            <td class="meta-text">${escapeHtml(subInfo)}</td>
+            <td class="meta-text">${escapeHtml(r.passageTitle || "-")}</td>
+            <td class="mono" style="text-align:right;">-</td>
+            <td class="mono" style="text-align:right;">-</td>
+            <td><span class="tag tag-dq">${escapeHtml(r.note || "실격")}</span></td>
+          </tr>
+        `);
+      });
+
+      tbody.innerHTML = rows.join("");
+    }
+
+    function setupRematch(name, cls, div) {
+      arena.isRematch = true;
+      document.getElementById("inputName").value = name;
+      document.getElementById("inputClass").value = cls || "";
+      selectDivision(div);
+      switchMainTab("register");
+      showToast(`${name}님의 동점 재경기가 준비되었습니다.`);
+    }
+
+    function exportCsv() {
+      const { valid, dq } = getFilteredSortedRecords();
+      if (valid.length === 0 && dq.length === 0) {
+        showToast("내보낼 기록이 없습니다.");
+        return;
+      }
+      const header = ["순위", "이름", "부문", "반/소속", "수강과목", "출제지문", "타수(CPM)", "정확도(%)", "소요시간(초)", "상태", "비고"];
+      const lines = [header.join(",")];
+      const csvEsc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+
+      valid.forEach((r, idx) => {
+        lines.push([
+          idx + 1,
+          csvEsc(r.name),
+          normalizeDivision(r.division) === "ke" ? "한영부" : "한글부",
+          csvEsc(r.className || ""),
+          csvEsc(Array.isArray(r.subjects) ? r.subjects.join("/") : ""),
+          csvEsc(r.passageTitle || ""),
+          r.cpm || 0,
+          Number(r.acc || 0).toFixed(1),
+          Number(r.elapsedSec || 0).toFixed(1),
+          "정상",
+          csvEsc(r.note || "")
+        ].join(","));
+      });
+
+      dq.forEach((r) => {
+        lines.push([
+          "DQ",
+          csvEsc(r.name),
+          normalizeDivision(r.division) === "ke" ? "한영부" : "한글부",
+          csvEsc(r.className || ""),
+          csvEsc(Array.isArray(r.subjects) ? r.subjects.join("/") : ""),
+          csvEsc(r.passageTitle || ""),
+          0,
+          "0.0",
+          Number(r.elapsedSec || 0).toFixed(1),
+          "실격",
+          csvEsc(r.note || "")
+        ].join(","));
+      });
+
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "2027-1월-대회-집계표.csv";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("2027-1월-대회-집계표.csv 다운로드 완료");
+    }
+
+    /* Supervisor Control Center */
+    function openSupervisorModal(tab = "monitor") {
+      state.supTab = tab;
+      document.getElementById("supervisorModal").classList.remove("hidden");
+      if (state.supAuthed) {
+        document.getElementById("supPinGate").classList.add("hidden");
+        document.getElementById("supMain").classList.remove("hidden");
+        switchSupTab(tab);
+      } else {
+        document.getElementById("supPinGate").classList.remove("hidden");
+        document.getElementById("supMain").classList.add("hidden");
+        document.getElementById("supPinError").textContent = "";
+        const pinInput = document.getElementById("supPinInput");
+        pinInput.value = "";
+        pinInput.focus();
+      }
+    }
+
+    function verifyPin() {
+      const entered = document.getElementById("supPinInput").value.trim();
+      const expected = String(state.settings.pin || "0000").trim();
+      if (entered === expected) {
+        state.supAuthed = true;
+        document.getElementById("supPinError").textContent = "";
+        document.getElementById("supPinGate").classList.add("hidden");
+        document.getElementById("supMain").classList.remove("hidden");
+        switchSupTab(state.supTab || "monitor");
+      } else {
+        document.getElementById("supPinError").textContent = "PIN이 일치하지 않습니다.";
+      }
+    }
+
+    function closeSupervisorModal() {
+      document.getElementById("supervisorModal").classList.add("hidden");
+    }
+
+    function switchSupTab(tab) {
+      state.supTab = tab;
+      ["monitor", "passages", "settings"].forEach((t) => {
+        const cap = t.charAt(0).toUpperCase() + t.slice(1);
+        document.getElementById("supTab" + cap).classList.toggle("active", t === tab);
+        document.getElementById("supPane" + cap).classList.toggle("hidden", t !== tab);
+      });
+      if (tab === "monitor") renderMonitorTable();
+      else if (tab === "passages") renderSupPassagesTable();
+      else if (tab === "settings") {
+        syncSettingsForm();
+        updateCounts();
+      }
+    }
+
+    function renderOfficialPassageSelectors() {
+      const divSel = document.getElementById("supLockDivSelect");
+      if (divSel) divSel.value = state.settings.lockedDivision || "free";
+
+      const modeSel = document.getElementById("supPassageModeSelect");
+      if (modeSel) modeSel.value = state.settings.passageSelectMode || "supervisor";
+
+      const fillSelect = (selectId, div) => {
+        const el = document.getElementById(selectId);
+        if (!el) return;
+        const list = state.passages.filter((p) => p.division === div);
+        const activePassage = getValidLockedPassage(div);
+        const lockedId = activePassage ? activePassage.id : getLockedPassageId(div);
+        const opts = list.length === 0
+          ? [`<option value="">등록된 지문 없음</option>`]
+          : list.map((p) => `<option value="${escapeHtml(p.id)}" ${p.id === lockedId ? "selected" : ""}>${escapeHtml(p.title)} (${p.sentences.length}문장)</option>`);
+        el.innerHTML = opts.join("");
+        el.disabled = (state.settings.passageSelectMode || "supervisor") === "participant";
+      };
+      fillSelect("supLockKoSelect", "ko");
+      fillSelect("supLockKeSelect", "ke");
+    }
+
+    function renderSupPassagesTable() {
+      renderOfficialPassageSelectors();
+      const tbody = document.getElementById("supPassagesTbody");
+      if (!tbody) return;
+
+      if (state.passages.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--ink-muted);padding:20px;">등록된 지문이 없습니다.</td></tr>`;
+        return;
+      }
+
+      const mode = state.settings.passageSelectMode || "supervisor";
+      const lockedKo = getValidLockedPassage("ko");
+      const lockedKe = getValidLockedPassage("ke");
+
+      tbody.innerHTML = state.passages.map((p) => {
+        const isKo = p.division === "ko";
+        const isOfficial = mode === "supervisor" && (
+          (isKo && lockedKo && lockedKo.id === p.id) ||
+          (!isKo && lockedKe && lockedKe.id === p.id)
+        );
+        const preview = p.sentences[0] || "";
+        return `
+          <tr>
+            <td><span class="tag">${isKo ? "한글부" : "한영부"}</span></td>
+            <td>
+              <div style="font-weight:700;">${escapeHtml(p.title)}</div>
+              <div class="meta-text" style="font-size:11.5px;margin-top:2px;">${escapeHtml(preview.slice(0, 65))}${preview.length > 65 ? "…" : ""}</div>
+            </td>
+            <td class="mono tabular">${p.sentences.length}문장</td>
+            <td style="text-align:center;">
+              ${isOfficial
+                ? `<span class="tag tag-ok">공식 출제 중</span>`
+                : `<button type="button" class="btn btn-xs" onclick="setOfficialPassage('${isKo ? "ko" : "ke"}','${escapeJsAttr(p.id)}')">출제 지정</button>`
+              }
+            </td>
+            <td style="text-align:right;">
+              <button type="button" class="btn btn-xs btn-danger-outline" onclick="deletePassage('${escapeJsAttr(p.id)}')">삭제</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function setLockedDivision(div) {
+      const safeDiv = (div === "ko" || div === "ke") ? div : "free";
+      state.settings.lockedDivision = safeDiv;
+      ensureValidSelection();
+      syncWaitingPassageIfNeeded();
+      renderAll();
+
+      const labelMap = { free: "참가자 부문 선택 허용", ko: "한글부 고정 출제", ke: "한영부 고정 출제" };
+      const msg = `출제 부문 설정이 [${labelMap[safeDiv]}](으)로 변경되었습니다.`;
+      if (!state.db) {
+        showToast(msg);
+        return;
+      }
+      try {
+        await setDoc(doc(state.db, "config", "main"), { lockedDivision: safeDiv, updatedAt: Date.now() }, { merge: true });
+        showToast(msg);
+      } catch (err) {
+        showToast(`부문 설정 저장 실패 (${err.code || "error"}): ${err.message}`);
+      }
+    }
+
+    async function setPassageSelectMode(mode) {
+      const safeMode = mode === "participant" ? "participant" : "supervisor";
+      state.settings.passageSelectMode = safeMode;
+      ensureValidSelection();
+      syncWaitingPassageIfNeeded();
+      renderAll();
+
+      const msg = safeMode === "supervisor"
+        ? "감독관 지정 지문만 응시하도록 잠금 설정했습니다."
+        : "참가자가 직접 지문을 선택할 수 있도록 허용했습니다.";
+      if (!state.db) {
+        showToast(msg);
+        return;
+      }
+      try {
+        await setDoc(doc(state.db, "config", "main"), { passageSelectMode: safeMode, updatedAt: Date.now() }, { merge: true });
+        showToast(msg);
+      } catch (err) {
+        showToast(`지문 선택 권한 저장 실패 (${err.code || "error"}): ${err.message}`);
+      }
+    }
+
+    async function setOfficialPassage(div, passageId) {
+      const safeDiv = div === "ke" ? "ke" : "ko";
+      const safeId = String(passageId || "").trim();
+      const patch = safeDiv === "ke"
+        ? { lockedPassageKe: safeId, passageSelectMode: "supervisor" }
+        : { lockedPassageKo: safeId, passageSelectMode: "supervisor" };
+
+      state.settings = { ...state.settings, ...patch };
+      ensureValidSelection();
+      syncWaitingPassageIfNeeded();
+      renderAll();
+
+      const chosen = state.passages.find((p) => p.id === safeId);
+      const divLabel = safeDiv === "ke" ? "한영부" : "한글부";
+      const msg = chosen
+        ? `${divLabel} 공식 출제 지문이 [${chosen.title}](으)로 지정되었습니다.`
+        : `${divLabel} 공식 출제 지문이 변경되었습니다.`;
+
+      if (!state.db) {
+        showToast(msg);
+        return;
+      }
+      try {
+        await setDoc(doc(state.db, "config", "main"), { ...patch, updatedAt: Date.now() }, { merge: true });
+        showToast(msg);
+      } catch (err) {
+        showToast(`출제 지문 지정 실패 (${err.code || "error"}): ${err.message}`);
+      }
+    }
+
+    async function updateStartMode(mode) {
+      state.settings.startMode = mode === "sync" ? "sync" : "free";
+      updateCounts();
+      if (!state.db) return;
+      try {
+        await setDoc(doc(state.db, "config", "main"), { startMode: state.settings.startMode, updatedAt: Date.now() }, { merge: true });
+        showToast(state.settings.startMode === "sync" ? "감독관 일제 시작(sync) 모드로 전환했습니다." : "자유 시작(free) 모드로 전환했습니다.");
+      } catch (err) {
+        showToast(`모드 변경 실패 (${err.code || "error"}): ${err.message}`);
+      }
+    }
+
+    async function sendGlobalSignal(signal) {
+      if (!state.db) {
+        showToast("DB 연결이 필요합니다.");
+        return;
+      }
+      const nextSeq = Number(state.settings.signalSeq || 0) + 1;
+      state.settings.signal = signal;
+      state.settings.signalSeq = nextSeq;
+      try {
+        await setDoc(doc(state.db, "config", "main"), {
+          signal,
+          signalSeq: nextSeq,
+          updatedAt: Date.now()
+        }, { merge: true });
+        showToast(signal === "start" ? "모든 대기 참가자에게 일제 시작 신호를 전송했습니다." : "모든 진행 중 참가자에게 강제 종료 신호를 전송했습니다.");
+      } catch (err) {
+        showToast(`신호 전송 실패 (${err.code || "error"}): ${err.message}`);
+      }
+    }
+
+    async function remoteAction(targetSessionId, action) {
+      if (!state.db || !targetSessionId) return;
+      try {
+        await setDoc(doc(state.db, "sessions", targetSessionId), {
+          remoteAction: action,
+          remoteActionId: `${action}-${Date.now()}`,
+          updatedAt: Date.now()
+        }, { merge: true });
+        showToast(action === "dq" ? "해당 참가자에게 실격(DQ) 명령을 전송했습니다." : "해당 참가자에게 강제 종료 명령을 전송했습니다.");
+      } catch (err) {
+        showToast(`원격 제어 실패 (${err.code || "error"}): ${err.message}`);
+      }
+    }
+
+    function renderMonitorTable() {
+      renderOfficialPassageSelectors();
+      const tbody = document.getElementById("supMonitorTbody");
+      if (!tbody) return;
+
+      const list = [...state.sessions].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--ink-muted);padding:20px;">현재 접속 중인 참가자 세션이 없습니다.</td></tr>`;
+        return;
+      }
+
+      const statusBadge = (st) => {
+        if (st === "running") return `<span class="tag tag-ok">진행 중</span>`;
+        if (st === "waiting" || st === "countdown") return `<span class="tag tag-warn">대기 중</span>`;
+        if (st === "dq") return `<span class="tag tag-dq">실격(DQ)</span>`;
+        if (st === "finished") return `<span class="tag">완료</span>`;
+        return `<span class="tag">접수</span>`;
+      };
+
+      const defaultLimit = getTimeLimitSec();
+      tbody.innerHTML = list.map((s) => {
+        const sLimit = Number(s.timeLimitSec ?? defaultLimit);
+        const timeText = sLimit === 0
+          ? `${formatMmSs(s.elapsedSec || 0)} / 무제한`
+          : `${formatMmSs(s.elapsedSec || 0)} / ${formatMmSs(sLimit)}`;
+        const sid = s.id || s.sessionId || "";
+        return `
+        <tr>
+          <td>
+            <div style="font-weight:700;">${escapeHtml(s.name || "-")}</div>
+            <div class="mono meta-text" style="font-size:11px;">${escapeHtml(sid)}</div>
+          </td>
+          <td><span class="tag">${normalizeDivision(s.division) === "ke" ? "한영부" : "한글부"}</span></td>
+          <td class="meta-text">${escapeHtml(s.passageTitle || "-")}</td>
+          <td class="mono">${Number(s.progress || 0)}%</td>
+          <td class="mono meta-text" style="white-space:nowrap;">${timeText}</td>
+          <td class="mono" style="text-align:right;font-weight:700;">${s.cpm || 0}</td>
+          <td class="mono" style="text-align:right;">${Number(s.acc || 0).toFixed(1)}%</td>
+          <td>${statusBadge(s.status)}</td>
+          <td style="text-align:right;white-space:nowrap;">
+            <button type="button" class="btn btn-xs" onclick="remoteAction('${escapeJsAttr(sid)}','forceFinish')">종료</button>
+            <button type="button" class="btn btn-xs btn-danger-outline" onclick="remoteAction('${escapeJsAttr(sid)}','dq')">DQ</button>
+          </td>
+        </tr>
+      `;
+      }).join("");
+    }
+
+    function cleanAndRestore10Passages() {
+      openConfirm(
+        "10종 공식 지문 DB 일괄 정리 / 복원",
+        "기존 연습 지문 및 기타 지문을 모두 삭제하고, 내장된 공식 지문 10종(한글부 5 · 한영부 5)만 Firebase DB에 복원하시겠습니까?",
+        async () => {
+          await seedBuiltInPassagesToDb(true, true);
+        }
+      );
+    }
+
+    function handleTxtUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById("newPassBody").value = String(reader.result || "");
+        if (!document.getElementById("newPassTitle").value.trim()) {
+          document.getElementById("newPassTitle").value = file.name.replace(/\.txt$/i, "");
+        }
+        showToast(".txt 파일을 불러왔습니다.");
+      };
+      reader.readAsText(file, "UTF-8");
+      e.target.value = "";
+    }
+
+    async function addNewPassage() {
+      const division = document.getElementById("newPassDiv").value;
+      const title = document.getElementById("newPassTitle").value.trim();
+      const body = document.getElementById("newPassBody").value.trim();
+      const sentences = splitIntoSentences(body);
+
+      if (!title || sentences.length === 0) {
+        showToast("지문 제목과 본문을 모두 입력해 주십시오.");
+        return;
+      }
+
+      const newDoc = {
+        id: `custom-${division}-${Date.now()}`,
+        division,
+        title,
+        sentences,
+        order: state.passages.length + 1,
+        createdAt: Date.now()
+      };
+
+      if (!state.db) {
+        showToast("DB 연결이 초기화되지 않았습니다.");
+        return;
+      }
+
+      try {
+        await setDoc(doc(state.db, "passages", newDoc.id), newDoc);
+        document.getElementById("newPassTitle").value = "";
+        document.getElementById("newPassBody").value = "";
+        showToast("새 지문이 Firebase DB에 정상 저장되었습니다.");
+      } catch (err) {
+        const msg = `지문 저장 실패 (${err.code || "error"}): ${err.message}`;
+        state.lastDbError = msg;
+        updateDbBadge(state.dbConnected, msg);
+        showToast(msg);
+      }
+    }
+
+    function deletePassage(id) {
+      openConfirm("지문 삭제", "선택한 지문을 Firebase DB에서 영구 삭제하시겠습니까?", async () => {
+        if (!state.db) return;
+        try {
+          await deleteDoc(doc(state.db, "passages", id));
+          const unlockPatch = {};
+          if (state.settings.lockedPassageKo === id) {
+            state.settings.lockedPassageKo = "";
+            unlockPatch.lockedPassageKo = "";
+          }
+          if (state.settings.lockedPassageKe === id) {
+            state.settings.lockedPassageKe = "";
+            unlockPatch.lockedPassageKe = "";
+          }
+          if (Object.keys(unlockPatch).length > 0) {
+            await setDoc(doc(state.db, "config", "main"), { ...unlockPatch, updatedAt: Date.now() }, { merge: true });
+          }
+          showToast("지문이 Firebase DB에서 삭제되었습니다.");
+        } catch (err) {
+          const msg = `지문 삭제 실패 (${err.code || "error"}): ${err.message}`;
+          state.lastDbError = msg;
+          updateDbBadge(state.dbConnected, msg);
+          showToast(msg);
+        }
+      });
+    }
+
+    /* Tab 03: Settings & DB */
+    function setTimeLimitPreset(val) {
+      const el = document.getElementById("cfgTimeLimit");
+      if (el) el.value = String(val);
+    }
+
+    function syncSettingsForm() {
+      document.getElementById("cfgContestTitle").value = state.settings.contestTitle || DEFAULT_SETTINGS.contestTitle;
+      document.getElementById("cfgTimeLimit").value = getTimeLimitSec();
+      document.getElementById("cfgCountdown").value = state.settings.countdownSec ?? 3;
+      document.getElementById("cfgMinAcc").value = state.settings.minAccuracy ?? 95;
+      document.getElementById("cfgPin").value = state.settings.pin || "0000";
+      document.getElementById("cfgSubjects").value = getSubjectsList().join(", ");
+      document.getElementById("cfgAntiTab").checked = state.settings.antiCheatTabSwitch !== false;
+      document.getElementById("cfgAntiPaste").checked = state.settings.antiCheatPaste !== false;
+      document.getElementById("cfgAntiCaret").checked = state.settings.antiCheatCaretLock !== false;
+    }
+
+    async function saveSettings() {
+      const contestTitle = document.getElementById("cfgContestTitle").value.trim() || DEFAULT_SETTINGS.contestTitle;
+      const rawLimit = document.getElementById("cfgTimeLimit").value.trim();
+      const parsedLimit = rawLimit === "" ? 180 : Number(rawLimit);
+      const timeLimit = Number.isFinite(parsedLimit) ? Math.max(0, Math.min(3600, Math.floor(parsedLimit))) : 180;
+      const countdownSec = Math.max(0, Math.min(10, Number(document.getElementById("cfgCountdown").value) || 0));
+      const minAccuracy = Math.max(0, Math.min(100, Number(document.getElementById("cfgMinAcc").value ?? 95)));
+      const pin = document.getElementById("cfgPin").value.trim() || "0000";
+      const rawSubjects = document.getElementById("cfgSubjects").value
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const subjectsList = rawSubjects.length > 0 ? rawSubjects : [...DEFAULT_SETTINGS.subjectsList];
+      const antiCheatTabSwitch = document.getElementById("cfgAntiTab").checked;
+      const antiCheatPaste = document.getElementById("cfgAntiPaste").checked;
+      const antiCheatCaretLock = document.getElementById("cfgAntiCaret").checked;
+
+      const patch = {
+        contestTitle,
+        timeLimit,
+        timeLimitSec: timeLimit,
+        countdownSec,
+        minAccuracy,
+        pin,
+        subjectsList,
+        antiCheatTabSwitch,
+        antiCheatPaste,
+        antiCheatCaretLock
+      };
+
+      state.settings = { ...state.settings, ...patch };
+      renderAll();
+
+      if (!state.db) return;
+      try {
+        await setDoc(doc(state.db, "config", "main"), { ...patch, updatedAt: Date.now() }, { merge: true });
+        showToast("대회 설정이 Firebase DB에 저장되어 모든 PC에 동기화되었습니다.");
+      } catch (err) {
+        showToast(`설정 저장 실패 (${err.code || "error"}): ${err.message}`);
+      }
+    }
+
+    function confirmClearAllSessions() {
+      openConfirm("세션 정리", "Firestore DB에 남아 있는 모든 접속 세션(sessions)을 삭제하시겠습니까?", async () => {
+        if (!state.db) return;
+        try {
+          const snap = await getDocs(collection(state.db, "sessions"));
+          const batch = writeBatch(state.db);
+          snap.forEach((d) => batch.delete(d.ref));
+          await batch.commit();
+          showToast("모든 세션이 정리되었습니다.");
+        } catch (err) {
+          showToast(`세션 정리 실패 (${err.code || "error"}): ${err.message}`);
+        }
+      });
+    }
+
+    function backupJson() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        settings: state.settings,
+        passages: state.passages,
+        records: state.records,
+        sessions: state.sessions
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `typing-contest-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("DB 전체 JSON 백업 파일이 다운로드되었습니다.");
+    }
+
+    function confirmClearAllRecords() {
+      openConfirm("기록 전체 초기화", "Firestore DB에 저장된 모든 참가자 기록(records)을 영구 삭제하시겠습니까?", async () => {
+        if (!state.db) return;
+        try {
+          const snap = await getDocs(collection(state.db, "records"));
+          const batch = writeBatch(state.db);
+          snap.forEach((d) => batch.delete(d.ref));
+          await batch.commit();
+          state.records = [];
+          renderLeaderboard();
+          updateCounts();
+          showToast("모든 기록이 초기화되었습니다.");
+        } catch (err) {
+          showToast(`기록 초기화 실패 (${err.code || "error"}): ${err.message}`);
+        }
+      });
+    }
+
+    /* Utilities */
+    let confirmCallback = null;
+    function openConfirm(title, body, cb) {
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmBody").textContent = body;
+      confirmCallback = cb;
+      document.getElementById("confirmModal").classList.remove("hidden");
+    }
+    function closeConfirm() {
+      document.getElementById("confirmModal").classList.add("hidden");
+      confirmCallback = null;
+    }
+    document.getElementById("confirmOkBtn").addEventListener("click", async () => {
+      const cb = confirmCallback;
+      closeConfirm();
+      if (typeof cb === "function") await cb();
+    });
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function formatParticipantLabel(name, cls, subjects) {
+      const parts = [cls, ...(Array.isArray(subjects) ? subjects : [])].filter(Boolean);
+      return parts.length > 0 ? `${name} (${parts.join(" · ")})` : name;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function escapeJsAttr(str) {
+      return escapeHtml(String(str ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'"));
+    }
+
+    window.addEventListener("keydown", updateLockCheck);
+    window.addEventListener("keyup", updateLockCheck);
+
+    Object.assign(window, {
+      switchMainTab,
+      selectDivision,
+      selectPassage,
+      toggleSubjectChip,
+      refreshFromDb,
+      handleStartRequest,
+      cancelWaiting,
+      confirmAbortArena,
+      resetForNextParticipant,
+      setLeaderboardFilter,
+      setupRematch,
+      exportCsv,
+      openSupervisorModal,
+      verifyPin,
+      closeSupervisorModal,
+      switchSupTab,
+      updateStartMode,
+      setLockedDivision,
+      setPassageSelectMode,
+      setOfficialPassage,
+      sendGlobalSignal,
+      remoteAction,
+      cleanAndRestore10Passages,
+      handleTxtUpload,
+      addNewPassage,
+      deletePassage,
+      setTimeLimitPreset,
+      saveSettings,
+      backupJson,
+      confirmClearAllSessions,
+      confirmClearAllRecords,
+      closeConfirm,
+      renderLeaderboard
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initFirebase();
+    });
+  </script>
+</body>
+</html>
